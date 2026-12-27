@@ -226,7 +226,7 @@ Run all required version checks in a single batch, then present a checklist to t
 
 **Always required:**
 - `git --version`
-- `node --version` — the welcome hook and the module renderer (`.claude/scripts/render-module.js`) run with Node.js, for every project and language. On some Linux distros the command is `nodejs` — check both.
+- `node --version` — the welcome hook and the module renderer (`.claude/scripts/render-module.js`) run with Node.js, for every project and language. The command must be `node`, because the hook and CLAUDE.md call it by that name. If only `nodejs` exists, treat node as missing.
 
 **Per-language (based on Step 2 choice):**
 - **Python:** `python3 --version` (macOS/Linux) or `python --version` (Windows) — need 3.10+. If the command returns Python 2.x, treat it as missing.
