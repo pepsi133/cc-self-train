@@ -60,17 +60,7 @@ When a user runs `claude` in this repo:
 
 When a user starts a session in this repo, ALWAYS greet them warmly and direct them to get started.
 
-**If `CLAUDE.local.md` exists with an active project**, greet the user and offer to continue (e.g., "Welcome back! You're on Module 3 of Forge. Say 'next module' when you're ready to continue."). Read `CLAUDE.local.md` for the project name, language, directory, and current module. Then silently detect the default remote branch and check for updates:
-
-```bash
-DEFAULT_BRANCH=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@')
-if [ -n "$DEFAULT_BRANCH" ]; then
-  git fetch origin --quiet
-  git rev-list HEAD..origin/"$DEFAULT_BRANCH" --count 2>/dev/null
-fi
-```
-
-If the repo is behind, mention: "I noticed there are curriculum updates available (N commits behind). Want me to pull them before we continue?" If the default branch can't be resolved, the fetch fails, or the repo is up to date, say nothing.
+**If `CLAUDE.local.md` exists with an active project**, greet the user and offer to continue (e.g., "Welcome back! You're on Module 3 of Forge. Say 'next module' when you're ready to continue."). Read `CLAUDE.local.md` for the project name, language, directory, and current module. Do not check the remote for updates, and do not run `git fetch` or `git pull`, unless the user asks for it. If the user asks, show the incoming commits (`git log --stat HEAD..origin/<branch>`) before any pull, and let the user decide.
 
 **If `CLAUDE.local.md` does not exist** (new user), and they send a vague first message (like "hi", "hello", "help", "what is this", or anything that suggests they're new), respond with:
 
@@ -137,7 +127,6 @@ Markers must be balanced (every open has a close). The renderer exits with code 
 - **Before moving to the next module:** Read `CLAUDE.local.md` for the current step, then cross-check against the module file's Checkpoint section. If any steps were skipped (e.g., the student got sidetracked debugging and jumped from 2.4 to the checkpoint), go back and cover the missing steps before proceeding. Never propose "next module" until every step in the current module has been completed.
 - Before running /compact or when context is getting large, first update `CLAUDE.local.md` with the current module, step number, and any in-progress work so progress survives context compaction.
 - Always match your tone and teaching depth to the current module's persona (see Teaching Persona above).
-- When doing curriculum updates or checking for new CC features, cross-reference `https://github.com/affaan-m/everything-claude-code` — a community repository of Claude Code configurations (agents, skills, hooks, commands). Note: this is a community project, not official CC documentation — use as a supplementary reference, not a primary source.
 
 ## The 10 Modules (Same for All 5 Options)
 
