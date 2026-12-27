@@ -87,7 +87,7 @@ Anthropic's published policies describe what they do with that data (not used fo
 
 **The risk.** Claude can run shell commands. It can `rm -rf`, overwrite uncommitted work, push to `main`, drop database tables, send real emails, charge real credit cards via an MCP server. It can do these things because *you* can do these things, and Claude runs with your permissions. The permission prompt system catches most of this on first use, but "Yes, and don't ask again" disables future prompts.
 
-The `/start` skill Step 0.1 teaches the **permission prompt** as a safety feature. It is. But the specific lesson ("approve `git fetch` permanently because it's safe") is easy to over-generalize. The generalization *a novice learns* is: "if it seems low-risk, permanent-approve it." That generalization is wrong for `git push`, wrong for `rm`, wrong for any write-to-shared-state operation.
+The `/start` skill Step 0 teaches the **permission prompt** as a safety feature. It is. On this branch the lesson recommends "Yes" (one time) and never a permanent approval. The original course recommended "approve `git fetch` permanently because it's safe", and that lesson is easy to over-generalize. The generalization *a novice learns* is: "if it seems low-risk, permanent-approve it." That generalization is wrong for `git push`, wrong for `rm`, wrong for any write-to-shared-state operation.
 
 **How to recognize.**
 
@@ -165,6 +165,6 @@ The curriculum's Gradual Release schedule (Guide → Collaborator → Peer → L
 - Anthropic's own Claude Code safety docs: `code.claude.com/docs/` (check permissions, sandbox, managed policy)
 - `context/hooks.txt` in this repo — full hook event reference
 - Module 7 — Guard Rails — the curriculum's most complete security mechanics treatment
-- `docs/ADAPTIVE-SYSTEM-AUDIT.md` — how the curriculum's adaptive system works and its limits
+- `docs/ADAPTIVE-SYSTEM-AUDIT.md` — history: how the adaptive system of the original course worked (removed on this branch)
 
 When in doubt: **slow down**. A permission prompt you read is a dozen times safer than one you approved.

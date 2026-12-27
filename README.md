@@ -61,7 +61,7 @@ That's it. Claude will walk you through picking a project, checking your dev env
 
 **Stuck on a step?** Once you're in the curriculum, type `/stuck` anytime — it reads where you are and re-explains differently. No judgment, no "try harder."
 
-> **What is that hook?** On this branch the repo has one SessionStart hook, `.claude/scripts/welcome.js`. It prints the welcome banner. It reads no file, writes no file and uses no network. The original course has five hooks: the banner, an update checker (it calls `api.github.com`, sends `GITHUB_TOKEN` or `GH_TOKEN` if one is set, and runs `git fetch`), and three hooks that classify your messages and keep a score in `learner-profile.json` without telling you. This branch removes those four. Claude also runs `.claude/scripts/render-module.js` at each "next module": it filters the module text by the level that you chose.
+> **What is that hook?** On this branch the repo has one SessionStart hook, `.claude/scripts/welcome.js`. It prints the welcome banner. It reads no file, writes no file and uses no network. The original course has five hooks: the banner, an update checker (it calls `api.github.com`, sends `GITHUB_TOKEN` or `GH_TOKEN` if one is set, and runs `git fetch`), and three hooks that score your messages in `learner-profile.json` or give the score to the agent, without telling you. This branch removes those four. Claude also runs `.claude/scripts/render-module.js` at each "next module": it filters the module text by the level that you chose.
 
 ## Who This Is For
 
@@ -247,7 +247,7 @@ The `context/` folder contains detailed reference documentation for every CC fea
 
 - **Learn by building.** You won't read a single tutorial. Every feature is taught through a real task in your project — you use it, see the result, and move on.
 - **Language-agnostic.** Every project works in any language. You choose.
-- **Local-only.** No cloud services required. Exceptions that you will see: Module 1 uses a web search for keyboard shortcuts, and Module 6 starts MCP servers that `npx` downloads from the npm registry.
+- **Local-only.** No cloud services required. Exceptions that you will see: Module 1 uses a web search for keyboard shortcuts. Module 6 starts MCP servers that `npx` downloads from the npm registry, offers a fetch server that reads web pages, and offers optional remote MCP servers. If you select conda in `/start`, the command that you run downloads packages.
 - **Same curriculum, different domains.** All 5 options teach the same features in the same order. Pick based on interest.
 - **Real tools, not toys.** Every project produces something genuinely useful that you can keep using after you finish.
 
