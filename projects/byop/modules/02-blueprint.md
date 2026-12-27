@@ -42,7 +42,8 @@ Think about a feature you have been wanting to add to your project. Maybe it is 
 Now describe it to Claude in plan mode. Don't worry about getting the prompt perfect. Just explain what you want and let Claude ask clarifying questions:
 
 ```
-I want to add [describe your feature]. Help me plan the implementation --
+In my project at <your project path>, I want to add
+[describe your feature]. Help me plan the implementation --
 what files need to change, what new files should I create, what are the
 edge cases, and what is the best approach given our existing architecture?
 Don't write any code yet, just the plan.
@@ -69,23 +70,24 @@ Claude does not get defensive about its plans -- ask hard questions and it will 
 ### 2.3b Models Work Automatically for Now
 
 <!-- guide-only -->
-**Why this step:** Claude Code picks a model for you based on your subscription -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
+**Why this step:** Claude Code picks a model for you based on your account type -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
 <!-- /guide-only -->
 
-- The default depends on your plan and changes when new models come out. Run `/model` to see which model you have.
+- Pro, Max, Team and API users start on Opus 5.6. The default changes when new models come out, so run `/model` to see which model you have.
 
 The default is great for what we are doing. Module 8 (subagents) shows when and how to switch models with `/model`, tune reasoning depth with `/effort`, or get faster responses with `/fast` on the models that support it (on a subscription, fast mode uses paid usage credits).
 
-**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: `context/models.txt`.
+**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: [Model configuration](https://code.claude.com/docs/en/model-config).
 
 ### 2.4 Exit Plan Mode and Execute
 
-When the plan is finished, Claude asks for your approval. The answer **Yes, manually approve edits** leaves plan mode, and Claude starts to build the plan and asks you about each edit. Do not choose an answer that starts auto mode or auto-accepts edits. In this step you want only the smallest useful piece first, so leave plan mode without approval: press `Esc` if the approval question is open (`Shift+Tab` there approves the plan), then press `Shift+Tab` until the mode indicator says `manual mode on`. In the VS Code panel, click the mode name at the bottom of the prompt box and choose **Manual** instead. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. If the cycle never shows `manual mode on`, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
+When the plan is finished, Claude asks for your approval. Do not approve it yet: in this step you want only the smallest useful piece. Press `Esc` if the approval question is open. Then press `Shift+Tab` until you see `manual mode on`: in that mode Claude asks before each edit and command. In VS Code, click the mode name and choose **Manual**. If you never see it, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
 
 Now tell Claude to start building -- but scope it down. You do not want the entire feature at once. Pick the smallest piece that is independently useful:
 
 ```
-Let's start building from the plan. Implement just [the first piece --
+In my project at <your project path>, let's start building from
+the plan. Implement just [the first piece --
 e.g., the data model, the core function, the base component]. Don't build
 [the rest] yet -- just this foundation.
 ```
@@ -131,7 +133,8 @@ Replace `<your project path>` with the path of your project. If you started Clau
 Ask Claude to build the next component from your plan. Be specific about what this piece should do and how it connects to what you already built:
 
 ```
-Now build [the next piece from the plan]. It should [describe how it
+In my project at <your project path>, now build
+[the next piece from the plan]. It should [describe how it
 connects to the first piece]. Follow the patterns we already use in
 this project.
 ```
@@ -143,7 +146,8 @@ If the result does not match what you imagined, tell Claude what to change. This
 Continue building the remaining parts of your feature, one piece at a time. Each prompt should reference the plan and connect to what already exists:
 
 ```
-Next, build [another piece]. It needs to [describe the behavior and
+In my project at <your project path>, next build
+[another piece]. It needs to [describe the behavior and
 how it integrates with what we have so far].
 ```
 
@@ -160,7 +164,8 @@ After each piece, verify it works. Test the integration between the pieces you h
 Ask Claude to write tests for the feature you just built. Reference your project's existing test patterns:
 
 ```
-Write tests for the feature we just built. Use [your test framework]
+In my project at <your project path>, write tests for the feature
+we just built. Use [your test framework]
 and follow the patterns in [your existing test directory]. Cover the
 happy path, edge cases, and error handling. Then run them.
 ```
@@ -168,7 +173,8 @@ happy path, edge cases, and error handling. Then run them.
 If your project has no tests yet, try:
 
 ```
-Set up a test framework for this project and write tests for the feature
+In my project at <your project path>, set up a test framework
+and write tests for the feature
 we just built. Pick a framework that fits our language and project
 structure. Then run the tests.
 ```
@@ -182,7 +188,8 @@ Watch Claude write the tests, run them, and fix any failures. The build-test-fix
 Test your feature manually. Run your application, exercise the new functionality, and look for anything that seems off. If you find issues -- bugs, unexpected behavior, integration problems -- tell Claude what you see and ask it to fix them.
 
 ```
-I found an issue: [describe what you observed]. The expected behavior
+In my project at <your project path>, I found an issue:
+[describe what you observed]. The expected behavior
 is [what should happen instead]. Fix it.
 ```
 

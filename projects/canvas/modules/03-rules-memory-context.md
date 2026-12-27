@@ -53,7 +53,7 @@ Now you need three rule files -- one each for HTML, CSS, and JavaScript. Each fi
 Tell Claude what coding standards matter to you for each language. Think about the conventions you want enforced. Something like:
 
 ```
-Create three rule files in .claude/rules/. For HTML rules (scoped to *.html files), I want semantic elements, accessibility standards like alt attributes on images, proper heading hierarchy, and correct meta tags. For CSS rules (scoped to *.css and styles/**), I want mobile-first design, CSS custom properties for all design tokens, BEM naming, and visible focus styles. For JavaScript rules (scoped to *.js and scripts/**), I want vanilla JS only, addEventListener instead of inline handlers, const by default, and explicit error handling. Use path-scoped YAML frontmatter in each file.
+Create three rule files in .claude/rules/ in my project folder (workspace/canvas-site). For HTML rules (scoped to *.html files), I want semantic elements, accessibility standards like alt attributes on images, proper heading hierarchy, and correct meta tags. For CSS rules (scoped to *.css and styles/**), I want mobile-first design, CSS custom properties for all design tokens, BEM naming, and visible focus styles. For JavaScript rules (scoped to *.js and scripts/**), I want vanilla JS only, addEventListener instead of inline handlers, const by default, and explicit error handling. Use path-scoped YAML frontmatter in each file.
 ```
 
 Claude will create the rule files. Review them and adjust any rules that do not match your preferences -- these are *your* coding standards, not Claude's.
@@ -107,7 +107,7 @@ The levels of the hierarchy:
 Note: Claude Code **concatenates** all these files rather than strictly overriding them. Load order is not precedence: if two files disagree, Claude may follow either one, so remove the conflict. `/checkup prompt-audit` helps you find conflicts.
 
 **Quick check before continuing:**
-- [ ] `.claude/rules/` contains three rule files with path-scoped frontmatter
+- [ ] `.claude/rules/` in your project folder contains three rule files with path-scoped frontmatter
 - [ ] `CLAUDE.local.md` exists and is listed in `.gitignore`
 - [ ] You can explain the four levels of the memory hierarchy and why CLAUDE.local.md and the project CLAUDE.md must not contradict each other
 
@@ -118,14 +118,14 @@ As your CLAUDE.md grows, it gets hard to read and maintain. You can break detail
 Ask Claude to create supporting docs for your project and wire them up:
 
 ```
-Create a docs/style-guide.md that documents our visual design system -- the color palette, typography, spacing, and component patterns. Also create docs/sitemap.md listing all pages and their components. Then add @imports to CLAUDE.md so Claude Code loads these at launch.
+In my project folder (workspace/canvas-site), create a docs/style-guide.md that documents our visual design system -- the color palette, typography, spacing, and component patterns. Also create docs/sitemap.md listing all pages and their components. Then add @imports to the CLAUDE.md in that folder so Claude Code loads these with it.
 ```
 
-The `@path` syntax tells Claude Code to load those files as additional context
-at launch. Both relative and absolute paths work.
+The `@path` syntax tells Claude Code to load those files as additional context,
+together with that CLAUDE.md. Both relative and absolute paths work. A relative path starts from the folder of the file that contains the import.
 
 <!-- guide-only -->
-**Why this step:** `@path` imports keep CLAUDE.md concise and easy to maintain. Think of it like splitting a large function into smaller helpers -- same information, better organized. They do not save context: the imported files load at launch, together with CLAUDE.md, and use context in every session. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
+**Why this step:** `@path` imports keep CLAUDE.md concise and easy to maintain. Think of it like splitting a large function into smaller helpers -- same information, better organized. They do not save context: the imported files load together with that CLAUDE.md. If you start Claude in the program folder, that is at launch. If you start in the course root, it is when Claude first works on a file in the program folder. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
 <!-- /guide-only -->
 
 **Engineering value:**
@@ -245,7 +245,7 @@ These paths start at the course root. If you started Claude inside the project f
 Then describe the blog page you want to Claude. Tell it about the layout, how blog post cards should look, and ask it to follow all the rules you just created:
 
 ```
-Build a blog listing page with post cards showing title, date, excerpt, and tags. Add a few sample posts so I can see how it looks. Make sure to follow our HTML, CSS, and JS rules.
+In my project folder (workspace/canvas-site), build a blog listing page with post cards showing title, date, excerpt, and tags. Add a few sample posts so I can see how it looks. Make sure to follow our HTML, CSS, and JS rules.
 ```
 
 After building, run `/context` again to see how context changed. Then commit.
@@ -262,7 +262,7 @@ Two useful updates for managing Claude's context:
 
 **Smarter `/context`.** The `/context` command now gives actionable suggestions -- it identifies context-heavy tools, memory bloat, and capacity warnings with specific optimization tips (v2.1.74).
 
-Try adding an HTML comment to your CLAUDE.md now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
+Try adding an HTML comment to the CLAUDE.md in your project folder now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
 
 > **STOP** -- Add an HTML comment to your project's CLAUDE.md and verify it's hidden from Claude.
 
@@ -273,7 +273,7 @@ Rules can now accept `paths:` as a YAML list of globs in their frontmatter, rest
 Try creating two rules with different scopes. Ask Claude something like:
 
 ```
-Create two rule files in .claude/rules/:
+Create two rule files in .claude/rules/ in my project folder (workspace/canvas-site):
 1. css-conventions.md with paths: [styles/**] that enforces CSS custom properties over hardcoded colors
 2. js-conventions.md with paths: [scripts/**] that enforces const over let for variables that don't change
 ```
@@ -290,11 +290,11 @@ You just taught Claude how your project works. Rules, memory, and imports mean C
 
 - [ ] Tested `paths:` frontmatter on at least one rule
 - [ ] Added an HTML comment to CLAUDE.md and verified it's hidden
-- [ ] `.claude/rules/` directory contains `html-rules.md`, `css-rules.md`, `js-rules.md`
+- [ ] `.claude/rules/` directory in your project folder contains `html-rules.md`, `css-rules.md`, `js-rules.md`
 - [ ] Each rule file has correct path-scoped frontmatter
 - [ ] `CLAUDE.local.md` exists with personal preferences
 - [ ] `docs/style-guide.md` and `docs/sitemap.md` exist
-- [ ] `CLAUDE.md` contains `@imports` referencing the docs
+- [ ] Your project's `CLAUDE.md` contains `@imports` referencing the docs
 - [ ] You ran `/context` and understand the context grid
 - [ ] You ran `/compact` with a focus argument
 - [ ] You ran `/stats` or `/cost` to check your usage

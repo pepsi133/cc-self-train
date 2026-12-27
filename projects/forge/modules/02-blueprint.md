@@ -64,24 +64,24 @@ Ready to exit plan mode and start building? First, let's make sure you are using
 ### 2.3b Models Work Automatically for Now
 
 <!-- guide-only -->
-**Why this step:** Claude Code picks a model for you based on your subscription -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
+**Why this step:** Claude Code picks a model for you based on your account type -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
 <!-- /guide-only -->
 
-- The default depends on your plan and changes when new models come out. Run `/model` to see which model you have.
+- Pro, Max, Team and API users start on Opus 5.6. The default changes when new models come out, so run `/model` to see which model you have.
 
 The default is great for what we are doing. Module 8 (subagents) shows when and how to switch models with `/model`, tune reasoning depth with `/effort`, or get faster responses with `/fast` on the models that support it (on a subscription, fast mode uses paid usage credits).
 
-**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: `context/models.txt`.
+**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: [Model configuration](https://code.claude.com/docs/en/model-config).
 
 ### 2.4 Exit Plan Mode and Execute
 
-When the plan is finished, Claude asks for your approval. The answer **Yes, manually approve edits** leaves plan mode, and Claude starts to build the plan and asks you about each edit. Do not choose an answer that starts auto mode or auto-accepts edits. In this step you want only the first layer first, so leave plan mode without approval: press `Esc` if the approval question is open (`Shift+Tab` there approves the plan), then press `Shift+Tab` until the mode indicator says `manual mode on`. In the VS Code panel, click the mode name at the bottom of the prompt box and choose **Manual** instead. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. If the cycle never shows `manual mode on`, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
+When the plan is finished, Claude asks for your approval. Do not approve it yet: in this step you want only the first layer. Press `Esc` if the approval question is open. Then press `Shift+Tab` until you see `manual mode on`: in that mode Claude asks before each edit and command. In VS Code, click the mode name and choose **Manual**. If you never see it, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
 
 Now ask Claude to start building -- but keep the scope narrow. Tell it to create the data models and storage layer first, without the CLI interface. You want to build in layers, not all at once.
 
 Something like:
 
-"Let's start building from the plan. Create the data models and the storage layer first -- no CLI yet. I want to review the core library before we add the interface on top."
+"Let's start building from the plan in my project folder (workspace/forge-toolkit). Create the data models and the storage layer first -- no CLI yet. I want to review the core library before we add the interface on top."
 
 Let Claude create the files. Review what it produces -- check that the models match what you agreed on in the plan.
 
@@ -115,7 +115,7 @@ These paths start at the course root. If you started Claude inside the project f
 
 If the storage layer is not fully implemented yet, describe what you still need. Tell Claude about the operations you want -- creating, reading, updating, deleting items -- plus tag filtering, search, timestamps, and validation. Let Claude figure out the implementation details.
 
-"The storage layer still needs full CRUD operations, tag-based filtering, search across all text fields, automatic timestamps, and validation before writes. Can you fill in what's missing?"
+"In my project folder (workspace/forge-toolkit), the storage layer still needs full CRUD operations, tag-based filtering, search across all text fields, automatic timestamps, and validation before writes. Can you fill in what's missing?"
 
 If Claude asks you questions about how search should work or what validation means for your data types, answer based on what makes sense for your toolkit.
 
@@ -130,15 +130,15 @@ If Claude asks you questions about how search should work or what validation mea
 
 Ask Claude to write tests for the storage layer. Describe what you want covered -- the happy paths (create, read, list, search, delete) and the edge cases (what happens with duplicate IDs, empty fields, missing files). Claude will likely ask about your test framework preferences if it is not obvious from your language choice.
 
-"Write tests for the storage layer. I want coverage for all CRUD operations, tag filtering, search, and edge cases like duplicate IDs and missing files."
+"In my project folder (workspace/forge-toolkit), write tests for the storage layer. I want coverage for all CRUD operations, tag filtering, search, and edge cases like duplicate IDs and missing files."
 
 Run the tests:
 
 ```
-! <your-test-command>
+! (cd workspace/forge-toolkit && <your-test-command>)
 ```
 
-For example: `python -m pytest`, `npm test`, `go test ./...`, `cargo test`
+For example: `python -m pytest`, `npm test`, `go test ./...`, `cargo test`. If you started Claude inside the project folder, use only the test command: `! <your-test-command>`.
 
 If tests fail, ask Claude to fix them. This is the build-test-fix cycle you
 will use throughout the project.
@@ -151,7 +151,7 @@ will use throughout the project.
 
 Now ask Claude to build the CLI on top of your storage layer. Describe the commands you want -- adding items, listing them, searching, showing details, deleting, and browsing tags. Claude already knows your data models and storage API, so it can wire everything together.
 
-"Build the CLI interface for forge. I want commands for add, list, search, show, delete, and tags. Wire them up to the storage layer we already built."
+"In my project folder (workspace/forge-toolkit), build the CLI interface for forge. I want commands for add, list, search, show, delete, and tags. Wire them up to the storage layer we already built."
 
 If Claude suggests a CLI framework (like argparse, click, cobra, clap), discuss whether it fits your project's needs.
 
@@ -160,13 +160,15 @@ If Claude suggests a CLI framework (like argparse, click, cobra, clap), discuss 
 Test your CLI by actually using it:
 
 ```
-! forge add note --title "First Note" --body "Testing the forge CLI" --tags "test,meta"
-! forge list notes
-! forge search "First"
-! forge show <ID-from-list>
-! forge tags
-! forge delete <ID>
+! (cd workspace/forge-toolkit && forge add note --title "First Note" --body "Testing the forge CLI" --tags "test,meta")
+! (cd workspace/forge-toolkit && forge list notes)
+! (cd workspace/forge-toolkit && forge search "First")
+! (cd workspace/forge-toolkit && forge show <ID-from-list>)
+! (cd workspace/forge-toolkit && forge tags)
+! (cd workspace/forge-toolkit && forge delete <ID>)
 ```
+
+These commands start at the course root. If you started Claude inside the project folder, use the part after `&&`, for example `! forge list notes`. If the shell does not find `forge`, ask Claude for the command that runs it from the project folder. With a Python virtual environment, that can be `.venv/bin/forge list notes` (Windows: `.venv/Scripts/forge list notes`).
 
 Verify each command works. Fix anything broken.
 

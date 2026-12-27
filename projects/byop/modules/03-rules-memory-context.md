@@ -41,6 +41,8 @@ Create the rules directory in your project:
 ! mkdir -p "<your project path>/.claude/rules"
 ```
 
+These rules load only in a session that you start in your project. If you started Claude in the course root, create the rules here, but test them in a second session: open another terminal and run `claude --permission-mode manual` in your project folder.
+
 Rules are modular, topic-specific instructions that Claude loads automatically.
 They use markdown files with optional YAML frontmatter for path scoping.
 
@@ -49,8 +51,9 @@ Think about your project's actual coding standards. What conventions do you foll
 Ask Claude to create a general rules file:
 
 ```
-Look at the codebase and create a .claude/rules/code-style.md file with
-the coding conventions you can infer from the existing code. Include
+Look at the codebase in <your project path> and create a
+.claude/rules/code-style.md file there with the coding conventions
+you can infer from the existing code. Include
 things like naming conventions, error handling patterns, import ordering,
 and any other standards you notice. I'll review and adjust.
 ```
@@ -65,16 +68,18 @@ Tell Claude what coding standards matter to you for each file type. For example:
 
 **If your project is Python:**
 ```
-Create path-scoped rule files in .claude/rules/. For Python source files
-(scoped to *.py), enforce [your Python conventions -- type hints, docstrings,
+Create path-scoped rule files in <your project path>/.claude/rules/.
+For Python source files (scoped to *.py), enforce [your Python
+conventions -- type hints, docstrings,
 import order, etc.]. For test files (scoped to tests/**), enforce [your test
 patterns -- fixtures, assertions, naming]. Use YAML frontmatter for path scoping.
 ```
 
 **If your project is TypeScript/JavaScript:**
 ```
-Create path-scoped rule files in .claude/rules/. For TypeScript files
-(scoped to *.ts and *.tsx), enforce [your TS conventions -- strict types,
+Create path-scoped rule files in <your project path>/.claude/rules/.
+For TypeScript files (scoped to *.ts and *.tsx), enforce [your TS
+conventions -- strict types,
 interface naming, etc.]. For test files (scoped to **/*.test.ts), enforce
 [your test patterns]. Use YAML frontmatter for path scoping.
 ```
@@ -134,7 +139,7 @@ The levels of the hierarchy:
 Note: Claude Code **concatenates** all these files rather than strictly overriding them. Load order is not precedence: if two files disagree, Claude may follow either one, so remove the conflict. `/checkup prompt-audit` helps you find conflicts.
 
 **Quick check before continuing:**
-- [ ] `.claude/rules/` contains rule files with path-scoped frontmatter
+- [ ] `.claude/rules/` in your project folder contains rule files with path-scoped frontmatter
 - [ ] `CLAUDE.local.md` exists and is listed in `.gitignore`
 - [ ] You can explain the four levels of the memory hierarchy and why CLAUDE.local.md and the project CLAUDE.md must not contradict each other
 
@@ -145,18 +150,19 @@ As your CLAUDE.md grows, it gets hard to read and maintain. You can break detail
 Think about what documentation would help Claude understand your project better. This might include architecture docs, API references, database schemas, or deployment guides. Ask Claude to create these and wire them up:
 
 ```
-Create documentation files that would help you understand this project better.
-Maybe a docs/architecture.md describing the system design, a docs/conventions.md
+Create documentation files in <your project path> that would help you
+understand this project better. Maybe a docs/architecture.md describing
+the system design, a docs/conventions.md
 with our coding patterns, or a docs/api.md documenting our endpoints. Pick what
-makes sense for this project. Then add @imports to CLAUDE.md so Claude Code
-loads these at launch.
+makes sense for this project. Then add @imports to that project's CLAUDE.md so Claude Code
+loads these with it.
 ```
 
-The `@path` syntax tells Claude Code to load those files as additional context
-at launch. Both relative and absolute paths work.
+The `@path` syntax tells Claude Code to load those files as additional context,
+together with that CLAUDE.md. Both relative and absolute paths work. A relative path starts from the folder of the file that contains the import.
 
 <!-- guide-only -->
-**Why this step:** `@path` imports keep CLAUDE.md concise and easy to maintain. Think of it like splitting a large function into smaller helpers -- same information, better organized. They do not save context: the imported files load at launch, together with CLAUDE.md, and use context in every session. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
+**Why this step:** `@path` imports keep CLAUDE.md concise and easy to maintain. Think of it like splitting a large function into smaller helpers -- same information, better organized. They do not save context: the imported files load together with that CLAUDE.md. If you start Claude in your project folder, that is at launch. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
 <!-- /guide-only -->
 
 **Engineering value:**
@@ -277,7 +283,7 @@ Then describe the feature to Claude. Tell it what you want and ask it to follow 
 
 ```
 Build [describe your feature]. Make sure to follow all the rules we
-created in .claude/rules/. I want to see the rules in action.
+created in <your project path>/.claude/rules/. I want to see the rules in action.
 ```
 
 After building, run `/context` again to see how context changed during the session. Then commit and merge:
@@ -304,7 +310,7 @@ Two useful updates for managing Claude's context:
 
 **Smarter `/context`.** The `/context` command now gives actionable suggestions -- it identifies context-heavy tools, memory bloat, and capacity warnings with specific optimization tips (v2.1.74).
 
-Try adding an HTML comment to your CLAUDE.md now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
+Try adding an HTML comment to the CLAUDE.md in your project folder now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
 
 > **STOP** -- Add an HTML comment to your project's CLAUDE.md and verify it's hidden from Claude.
 
@@ -315,12 +321,12 @@ Rules can now accept `paths:` as a YAML list of globs in their frontmatter, rest
 Try creating two rules with different scopes. Ask Claude something like:
 
 ```
-Create two rule files in .claude/rules/:
+Create two rule files in .claude/rules/ of my project (<your project path>):
 1. One scoped to your source directory (e.g., paths: [src/**]) that enforces your coding conventions
 2. One scoped to your test directory (e.g., paths: [tests/**]) that enforces your testing conventions
 ```
 
-Adjust the glob patterns to match your project's actual directory structure. After creating them, test the scoping: ask Claude to edit a source file and see if it follows the source rule, then ask it to edit a test file and verify it follows the test rule instead.
+Adjust the glob patterns to match your project's actual directory structure. After creating them, test the scoping in a session that you started in your project: ask Claude to edit a source file and see if it follows the source rule, then ask it to edit a test file and verify it follows the test rule instead.
 
 **STOP -- What you just did:** You created rules that only load when Claude works on matching files. This is powerful for larger projects where different directories have different conventions. The `paths:` field accepts standard glob patterns -- `**` matches any depth, `*` matches any file.
 
@@ -332,11 +338,11 @@ You just taught Claude how your project works. Rules, memory, and imports mean C
 
 - [ ] Tested `paths:` frontmatter on at least one rule
 - [ ] Added an HTML comment to CLAUDE.md and verified it's hidden
-- [ ] `.claude/rules/` directory contains rule files for your project's languages
+- [ ] `.claude/rules/` directory in your project folder contains rule files for your project's languages
 - [ ] Each rule file has correct path-scoped frontmatter
 - [ ] `CLAUDE.local.md` exists with personal preferences
 - [ ] Documentation files exist (architecture, conventions, or similar)
-- [ ] `CLAUDE.md` contains `@imports` referencing the docs
+- [ ] Your project's `CLAUDE.md` contains `@imports` referencing the docs
 - [ ] You ran `/context` and understand the context grid
 - [ ] You ran `/compact` with a focus argument
 - [ ] You ran `/stats` or `/cost` to check your usage

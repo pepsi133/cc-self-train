@@ -43,7 +43,7 @@ For example, you might want analyzer rules to say that every analyzer must be st
 Try something like:
 
 ```
-Create a `.claude/rules/` directory with three path-scoped rule files: one for analyzers (scoped to analyzer/rule paths), one for reporters (scoped to reporter/formatter paths), and one for tests (scoped to test paths). Each should describe the conventions for that area of the codebase -- I'll tell you what they should say.
+Create a `.claude/rules/` directory in my project folder (workspace/sentinel) with three path-scoped rule files: one for analyzers (scoped to analyzer/rule paths), one for reporters (scoped to reporter/formatter paths), and one for tests (scoped to test paths). Each should describe the conventions for that area of the codebase -- I'll tell you what they should say.
 ```
 
 Claude will ask you about the conventions, or propose some based on your project. Discuss them until you are happy with what each rule file says. Make sure each file has `paths:` frontmatter so it only loads when Claude is working on relevant files.
@@ -113,19 +113,19 @@ Ask Claude to create documentation files that CLAUDE.md will import. You want a 
 Try something like:
 
 ```
-Create docs/rule-format.md describing how to define custom rules, and docs/architecture.md with an architecture overview. Then update CLAUDE.md to import both using @-syntax, like `See @docs/rule-format.md for the rule definition format.`
+In my project folder (workspace/sentinel), create docs/rule-format.md describing how to define custom rules, and docs/architecture.md with an architecture overview. Then update the CLAUDE.md in that folder to import both using @-syntax, like `See @docs/rule-format.md for the rule definition format.`
 ```
 
-After Claude creates the files, open CLAUDE.md and verify the `@imports` are there. Imports keep CLAUDE.md tidy, but the imported files load at launch, together with CLAUDE.md, and use context in every session. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
+After Claude creates the files, open your project's CLAUDE.md and verify the `@imports` are there. Imports keep CLAUDE.md tidy, but they do not save context: the imported files load together with that CLAUDE.md. If you start Claude in the program folder, that is at launch. If you start in the course root, it is when Claude first works on a file in the program folder. A relative path starts from the folder of the file that contains the import. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
 
 **Engineering value:**
 - *Entry-level:* Large projects have too much code for Claude to read at once. @imports let you give Claude a few key docs in every session — like giving a new teammate the right docs before they start.
 - *Mid-level:* /compact reclaims context space during long sessions. Without it, Claude loses track of earlier conversation — with it, you can run marathon refactoring sessions.
 
 **Quick check before continuing:**
-- [ ] `.claude/rules/` has at least 3 path-scoped rule files with frontmatter
-- [ ] `CLAUDE.local.md` exists in the project root
-- [ ] `CLAUDE.md` uses @imports to reference your docs files
+- [ ] `.claude/rules/` in your project folder has at least 3 path-scoped rule files with frontmatter
+- [ ] `CLAUDE.local.md` exists in your project folder
+- [ ] Your project's `CLAUDE.md` uses @imports to reference your docs files
 
 ### 3.5 Check Context Usage With /context
 
@@ -233,10 +233,10 @@ Now put it all together. Ask Claude to build a new analysis rule while it has al
 Try something like:
 
 ```
-Add a new analyzer rule that estimates cyclomatic complexity. It should count decision points and flag functions over a configurable threshold. Follow the conventions in our rules files and the format in @docs/rule-format.md, and include tests.
+In my project folder (workspace/sentinel), add a new analyzer rule that estimates cyclomatic complexity. It should count decision points and flag functions over a configurable threshold. Follow the conventions in our rules files and the format in @workspace/sentinel/docs/rule-format.md, and include tests.
 ```
 
-Notice how you can reference `@docs/rule-format.md` in your prompt -- Claude will load the imported file. Watch how Claude follows the path-scoped rules automatically when it creates the analyzer and test files.
+Notice how you can reference `@workspace/sentinel/docs/rule-format.md` in your prompt -- Claude will load the file. The path starts at the course root. If you started Claude inside the project folder, write `@docs/rule-format.md`. Watch how Claude follows the path-scoped rules automatically when it creates the analyzer and test files.
 
 ### 3.9 HTML Comments & Memory Directory
 
@@ -250,7 +250,7 @@ Two useful updates for managing Claude's context:
 
 **Smarter `/context`.** The `/context` command now gives actionable suggestions -- it identifies context-heavy tools, memory bloat, and capacity warnings with specific optimization tips (v2.1.74).
 
-Try adding an HTML comment to your CLAUDE.md now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
+Try adding an HTML comment to the CLAUDE.md in your project folder now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
 
 > **STOP** -- Add an HTML comment to your project's CLAUDE.md and verify it's hidden from Claude.
 
@@ -261,7 +261,7 @@ Rules can now accept `paths:` as a YAML list of globs in their frontmatter, rest
 Try creating two rules with different scopes. Ask Claude something like:
 
 ```
-Create two rule files in .claude/rules/:
+Create two rule files in .claude/rules/ in my project folder (workspace/sentinel):
 1. analyzer-style.md with paths: [src/analyzers/**] that enforces stateless design and structured Issue objects
 2. reporter-style.md with paths: [src/reporters/**] that enforces streaming support and configurable output formats
 ```
@@ -278,9 +278,9 @@ You just taught Claude how your analyzer works. Rules enforce your conventions a
 
 - [ ] Tested `paths:` frontmatter on at least one rule
 - [ ] Added an HTML comment to CLAUDE.md and verified it's hidden
-- [ ] `.claude/rules/` directory exists with at least 3 path-scoped rule files
+- [ ] `.claude/rules/` directory exists in your project folder with at least 3 path-scoped rule files
 - [ ] `CLAUDE.local.md` exists and is in .gitignore
-- [ ] `CLAUDE.md` uses `@imports` to reference docs/rule-format.md and docs/architecture.md
+- [ ] Your project's `CLAUDE.md` uses `@imports` to reference docs/rule-format.md and docs/architecture.md
 - [ ] You ran `/context` and understood the context grid
 - [ ] You ran `/compact` with a focus instruction
 - [ ] You ran `/stats` or `/cost` to check your usage

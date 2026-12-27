@@ -34,10 +34,10 @@
 
 ### 3.1 Create Path-Scoped Rules
 
-Ask Claude to create a `.claude/rules/` directory with three rule files. Describe what each rule should enforce and which files it should apply to. Let Claude figure out the exact frontmatter syntax.
+Ask Claude to create a `.claude/rules/` directory in your project folder with three rule files. Describe what each rule should enforce and which files it should apply to. Let Claude figure out the exact frontmatter syntax.
 
 ```
-Create a .claude/rules/ directory with three rule files. First, a routing rule that applies to route and handler files -- it should enforce HTTP method validation, proper status codes (200, 400, 404, 502, 503), and request logging. Second, a config rule that applies to YAML, JSON, and TOML files -- it should enforce validation on load with clear error messages. Third, a testing rule for test and spec files -- it should require both success and error path coverage with descriptive test names.
+Create a .claude/rules/ directory in my project folder (workspace/nexus-gateway) with three rule files. First, a routing rule that applies to route and handler files -- it should enforce HTTP method validation, proper status codes (200, 400, 404, 502, 503), and request logging. Second, a config rule that applies to YAML, JSON, and TOML files -- it should enforce validation on load with clear error messages. Third, a testing rule for test and spec files -- it should require both success and error path coverage with descriptive test names.
 ```
 
 Claude will create the files with the correct `paths:` frontmatter to scope each rule. After creating them, edit a route handler file and notice Claude follows the routing rules automatically.
@@ -78,23 +78,23 @@ The levels of the hierarchy: managed policy, CLAUDE.local.md, project CLAUDE.md 
 **STOP -- What you just did:** You now understand the full memory hierarchy. Managed policy can't be excluded. Your personal CLAUDE.local.md is read last in its directory. Project CLAUDE.md and `.claude/rules/*.md` load at the same project-level priority. User-global `~/.claude/CLAUDE.md` loads before the project files. When Claude does something unexpected, check whether two files give conflicting instructions, and keep only one of them.
 
 **Quick check before continuing:**
-- [ ] `.claude/rules/` has at least 3 rule files with `paths:` frontmatter
+- [ ] `.claude/rules/` in your project folder has at least 3 rule files with `paths:` frontmatter
 - [ ] CLAUDE.local.md exists and is in .gitignore
 - [ ] You can list the levels of the memory hierarchy and say what happens when two files disagree
 
 ### 3.4 Modularize CLAUDE.md with @imports
 
 <!-- guide-only -->
-**Why this step:** As your project grows, CLAUDE.md gets bloated with documentation. The `@path` import syntax lets you keep CLAUDE.md concise (a table of contents) while the detailed docs live in their own files. It does not save context: the imported files load at launch, together with CLAUDE.md, and use context in every session. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
+**Why this step:** As your project grows, CLAUDE.md gets bloated with documentation. The `@path` import syntax lets you keep CLAUDE.md concise (a table of contents) while the detailed docs live in their own files. It does not save context: the imported files load together with that CLAUDE.md. If you start Claude in the program folder, that is at launch. If you start in the course root, it is when Claude first works on a file in the program folder. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
 <!-- /guide-only -->
 
 Ask Claude to create documentation files for the route matching algorithm and the configuration format, then reference them from CLAUDE.md using `@imports`.
 
 ```
-Create a docs/routing.md that documents how route matching works and a docs/config-format.md that documents the config file schema with examples. Then update CLAUDE.md to import both using the @path syntax.
+In my project folder (workspace/nexus-gateway), create a docs/routing.md that documents how route matching works and a docs/config-format.md that documents the config file schema with examples. Then update the CLAUDE.md in that folder to import both using the @path syntax.
 ```
 
-The `@path` syntax in CLAUDE.md imports the referenced file into Claude's context. This keeps CLAUDE.md concise while giving Claude access to detailed documentation.
+The `@path` syntax in CLAUDE.md imports the referenced file into Claude's context. A relative path starts from the folder of the file that contains the import. This keeps CLAUDE.md concise while giving Claude access to detailed documentation.
 
 **Engineering value:**
 - *Entry-level:* Large projects have too much code for Claude to read at once. @imports let you give Claude a few key docs in every session -- like giving a new teammate the right docs before they start.
@@ -208,7 +208,7 @@ Now build the rate limiting feature while actively using the context tools. Desc
 Try something like:
 
 ```
-I want to add rate limiting to the gateway. Each route should have a configurable rate limit in the config file. When a client exceeds the limit, return 429 with a Retry-After header. Store the state in memory for now. What algorithm do you recommend?
+In my project folder (workspace/nexus-gateway), I want to add rate limiting to the gateway. Each route should have a configurable rate limit in the config file. When a client exceeds the limit, return 429 with a Retry-After header. Store the state in memory for now. What algorithm do you recommend?
 ```
 
 Claude will implement the rate limiter and may ask about edge cases like what happens on server restart (state resets). After building, ask Claude to write tests, run them, and commit. Then run `/compact` to free context.
@@ -225,7 +225,7 @@ Two useful updates for managing Claude's context:
 
 **Smarter `/context`.** The `/context` command now gives actionable suggestions -- it identifies context-heavy tools, memory bloat, and capacity warnings with specific optimization tips (v2.1.74).
 
-Try adding an HTML comment to your CLAUDE.md now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
+Try adding an HTML comment to the CLAUDE.md in your project folder now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
 
 > **STOP** -- Add an HTML comment to your project's CLAUDE.md and verify it's hidden from Claude.
 
@@ -236,7 +236,7 @@ Rules can now accept `paths:` as a YAML list of globs in their frontmatter, rest
 Try creating two rules with different scopes. Ask Claude something like:
 
 ```
-Create two rule files in .claude/rules/:
+Create two rule files in .claude/rules/ in my project folder (workspace/nexus-gateway):
 1. handler-style.md with paths: [src/handlers/**] that enforces input validation and proper status codes
 2. config-style.md with paths: [config/**] that enforces schema validation and clear error messages
 ```
@@ -253,9 +253,9 @@ You just taught Claude how your gateway works. Rules, memory, and context manage
 
 - [ ] Tested `paths:` frontmatter on at least one rule
 - [ ] Added an HTML comment to CLAUDE.md and verified it's hidden
-- [ ] `.claude/rules/` has at least 3 rule files with path-scoped frontmatter
+- [ ] `.claude/rules/` in your project folder has at least 3 rule files with path-scoped frontmatter
 - [ ] CLAUDE.local.md exists and is in .gitignore
-- [ ] CLAUDE.md uses `@imports` to reference docs/routing.md and docs/config-format.md
+- [ ] Your project's CLAUDE.md uses `@imports` to reference docs/routing.md and docs/config-format.md
 - [ ] You ran `/context` and can read the context grid
 - [ ] You ran `/compact` at least once
 - [ ] You ran `/stats` or `/cost` to check your usage

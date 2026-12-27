@@ -54,7 +54,7 @@ They use markdown files with optional YAML frontmatter for path scoping.
 
 Ask Claude to create three rule files for you: one for testing conventions, one for source code style, and one for storage operations. Describe the conventions you care about for each area, and tell Claude to scope them to the right file paths using YAML frontmatter.
 
-"Create three rule files in .claude/rules/. First, a testing.md scoped to test files -- I want rules about using fixtures, descriptive assertions, and testing both success and failure cases. Second, a source-code.md scoped to src/lib/pkg -- rules about single responsibility, docstrings, error handling, and function length. Third, a storage.md scoped to storage and data files -- rules about validation, graceful handling of missing files, and atomic writes. Use YAML frontmatter with path globs to scope each one."
+"Create three rule files in .claude/rules/ in my project folder (workspace/forge-toolkit). First, a testing.md scoped to test files -- I want rules about using fixtures, descriptive assertions, and testing both success and failure cases. Second, a source-code.md scoped to src/lib/pkg -- rules about single responsibility, docstrings, error handling, and function length. Third, a storage.md scoped to storage and data files -- rules about validation, graceful handling of missing files, and atomic writes. Use YAML frontmatter with path globs to scope each one."
 
 Claude will ask you if it is unsure about your file structure or which glob patterns to use. Answer based on how your project is organized. Review the generated rules and adjust any conventions that do not match your preferences.
 
@@ -103,7 +103,7 @@ The levels of the hierarchy:
 Note: Claude Code **concatenates** all these files rather than strictly overriding them. Load order is not precedence: if two files disagree, Claude may follow either one, so remove the conflict. `/checkup prompt-audit` helps you find conflicts.
 
 **Quick check before continuing:**
-- [ ] `.claude/rules/` contains three rule files with YAML frontmatter
+- [ ] `.claude/rules/` in your project folder contains three rule files with YAML frontmatter
 - [ ] `CLAUDE.local.md` exists and is listed in `.gitignore`
 - [ ] You can explain the difference between project memory, project rules, user memory, and project local
 
@@ -111,20 +111,20 @@ Note: Claude Code **concatenates** all these files rather than strictly overridi
 
 As your project grows, CLAUDE.md can become a wall of text. Ask Claude to extract the architecture and API documentation into separate files and link them with `@imports`.
 
-"Create a docs/architecture.md that describes our project structure, data models, and storage layer. Then create docs/api.md with the storage layer's public API. Finally, add @imports to CLAUDE.md so Claude loads these at launch."
+"In my project folder (workspace/forge-toolkit), create a docs/architecture.md that describes our project structure, data models, and storage layer. Then create docs/api.md with the storage layer's public API. Finally, add @imports to the CLAUDE.md in that folder so Claude loads these with it."
 
-The `@path` syntax tells Claude Code to load those files as additional context
-at launch. Both relative and absolute paths work.
+The `@path` syntax tells Claude Code to load those files as additional context,
+together with that CLAUDE.md. Both relative and absolute paths work. A relative path starts from the folder of the file that contains the import.
 
 <!-- guide-only -->
-**Why this step:** As your project grows, `CLAUDE.md` can become a wall of text. `@imports` let you keep CLAUDE.md concise while the detailed docs live in their own files. They do not save context: the imported files load at launch, together with CLAUDE.md, and use context in every session. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
+**Why this step:** As your project grows, `CLAUDE.md` can become a wall of text. `@imports` let you keep CLAUDE.md concise while the detailed docs live in their own files. They do not save context: the imported files load together with that CLAUDE.md. If you start Claude in the program folder, that is at launch. If you start in the course root, it is when Claude first works on a file in the program folder. For text that Claude needs only sometimes, use a path-scoped rule or a skill, or name the file in backticks so that Claude opens it when it needs it.
 <!-- /guide-only -->
 
 **Engineering value:**
 - *Entry-level:* Large projects have too much code for Claude to read at once. @imports let you give Claude a few key docs in every session — like giving a new teammate the right docs before they start.
 - *Mid-level:* /compact reclaims context space during long sessions. Without it, Claude loses track of earlier conversation — with it, you can run marathon refactoring sessions.
 
-**STOP -- What you just did:** You modularized your project documentation. Instead of cramming everything into one file, you created focused reference docs and linked them with `@imports`. Claude loads these at launch together with CLAUDE.md, and your main CLAUDE.md stays clean and scannable.
+**STOP -- What you just did:** You modularized your project documentation. Instead of cramming everything into one file, you created focused reference docs and linked them with `@imports`. Claude loads these together with that CLAUDE.md, and your main CLAUDE.md stays clean and scannable.
 
 Want to explore the /context and /compact commands?
 
@@ -236,7 +236,7 @@ Sometimes Claude gives vague answers, forgets an earlier decision, or asks about
 
 Now put everything together by building the template rendering feature. Create a feature branch and describe to Claude what you want: a command that takes a template name and variable assignments, renders the template with those values, and validates that all required variables are provided.
 
-"Create a feature branch 'feature/templates' and build template rendering. I want a forge render command that substitutes variables into templates, validates that all required variables are provided, and errors on unknown variables. Write tests too -- follow our testing rules."
+"In my project folder (workspace/forge-toolkit), create a feature branch 'feature/templates' and build template rendering. I want a forge render command that substitutes variables into templates, validates that all required variables are provided, and errors on unknown variables. Write tests too -- follow our testing rules."
 
 Notice how Claude follows the testing rules you created in `.claude/rules/testing.md` without you having to remind it. After building, run `/context` again to see how context changed. Then commit.
 
@@ -252,7 +252,7 @@ Two useful updates for managing Claude's context:
 
 **Smarter `/context`.** The `/context` command now gives actionable suggestions -- it identifies context-heavy tools, memory bloat, and capacity warnings with specific optimization tips (v2.1.74).
 
-Try adding an HTML comment to your CLAUDE.md now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
+Try adding an HTML comment to the CLAUDE.md in your project folder now -- something like `<!-- TODO: add testing conventions after Module 9 -->` -- and verify Claude doesn't reference it unless you ask it to read the file directly.
 
 > **STOP** -- Add an HTML comment to your project's CLAUDE.md and verify it's hidden from Claude.
 
@@ -263,7 +263,7 @@ Rules can now accept `paths:` as a YAML list of globs in their frontmatter, rest
 Try creating two rules with different scopes. Ask Claude something like:
 
 ```
-Create two rule files in .claude/rules/:
+Create two rule files in .claude/rules/ in my project folder (workspace/forge-toolkit):
 1. test-style.md with paths: [tests/**] that enforces descriptive test names and fixture usage
 2. lib-style.md with paths: [src/lib/**] that enforces single-responsibility functions and docstrings
 ```
@@ -280,11 +280,11 @@ You just taught Claude how your toolkit works. Rules enforce your conventions au
 
 - [ ] Tested `paths:` frontmatter on at least one rule
 - [ ] Added an HTML comment to CLAUDE.md and verified it's hidden
-- [ ] `.claude/rules/` directory contains `testing.md`, `source-code.md`, `storage.md`
+- [ ] `.claude/rules/` directory in your project folder contains `testing.md`, `source-code.md`, `storage.md`
 - [ ] Each rule file has correct path-scoped frontmatter
 - [ ] `CLAUDE.local.md` exists with personal preferences
 - [ ] `docs/architecture.md` and `docs/api.md` exist
-- [ ] `CLAUDE.md` contains `@imports` referencing the docs
+- [ ] Your project's `CLAUDE.md` contains `@imports` referencing the docs
 - [ ] You ran `/context` and understand the context grid
 - [ ] You ran `/compact` with a focus argument
 - [ ] You ran `/stats` or `/cost` to check your usage

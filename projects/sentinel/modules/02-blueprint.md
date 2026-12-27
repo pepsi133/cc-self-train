@@ -64,14 +64,14 @@ This is a conversation -- challenge the design, ask "why not X instead?", and le
 ### 2.3b Models Work Automatically for Now
 
 <!-- guide-only -->
-**Why this step:** Claude Code picks a model for you based on your subscription -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
+**Why this step:** Claude Code picks a model for you based on your account type -- for this training, the default just works. You will learn fine-grained model control later, once the basics are solid.
 <!-- /guide-only -->
 
-- The default depends on your plan and changes when new models come out. Run `/model` to see which model you have.
+- Pro, Max, Team and API users start on Opus 5.6. The default changes when new models come out, so run `/model` to see which model you have.
 
 The default is great for what we are doing. Module 8 (subagents) shows when and how to switch models with `/model`, tune reasoning depth with `/effort`, or get faster responses with `/fast` on the models that support it (on a subscription, fast mode uses paid usage credits).
 
-**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: `context/models.txt`.
+**STOP -- What you just did:** You learned that Claude Code picks a model automatically. Trust the default for this training; you will learn when and how to switch it in Module 8. Full reference: [Model configuration](https://code.claude.com/docs/en/model-config).
 
 ### 2.4 Exit Plan Mode and Execute
 
@@ -79,7 +79,7 @@ The default is great for what we are doing. Module 8 (subagents) shows when and 
 **Why this step:** Switching from plan mode to manual mode is the moment you go from "thinking" to "doing." Claude will now create real files based on the architecture you just agreed on. Starting with stubs (empty functions with docstrings) lets you verify the structure is right before filling in logic.
 <!-- /guide-only -->
 
-When the plan is finished, Claude asks for your approval. The answer **Yes, manually approve edits** leaves plan mode, and Claude starts to build the plan and asks you about each edit. Do not choose an answer that starts auto mode or auto-accepts edits. In this step you want only the skeleton first, so leave plan mode without approval: press `Esc` if the approval question is open (`Shift+Tab` there approves the plan), then press `Shift+Tab` until the mode indicator says `manual mode on`. In the VS Code panel, click the mode name at the bottom of the prompt box and choose **Manual** instead. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. If the cycle never shows `manual mode on`, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
+When the plan is finished, Claude asks for your approval. Do not approve it yet: in this step you want only the skeleton. Press `Esc` if the approval question is open. Then press `Shift+Tab` until you see `manual mode on`: in that mode Claude asks before each edit and command. In VS Code, click the mode name and choose **Manual**. If you never see it, type `/exit` and run `claude -c --permission-mode manual` in the same folder.
 
 Now ask Claude to create the project skeleton based on the plan you just agreed on. Tell it you want the directory layout, the entry point, and stub modules with docstrings or comments explaining what each one does -- but not the full logic yet, just the structure.
 
@@ -88,7 +88,7 @@ Something like:
 Try something like:
 
 ```
-Let's build the skeleton we just designed. Set up the directory layout, create the entry point, and stub out each module with comments explaining its purpose. Don't implement the full logic yet -- just the structure.
+Let's build the skeleton we just designed in my project folder (workspace/sentinel). Set up the directory layout, create the entry point, and stub out each module with comments explaining its purpose. Don't implement the full logic yet -- just the structure.
 ```
 
 Claude will create files. Review each one before accepting.
@@ -127,7 +127,7 @@ These paths start at the course root. If you started Claude inside the project f
 Or ask Claude to do it:
 
 ```
-Create a feature branch called feature/core and commit the project skeleton.
+In my project folder (workspace/sentinel), create a feature branch called feature/core and commit the project skeleton.
 ```
 
 <!-- guide-only -->
@@ -141,7 +141,7 @@ Ask Claude to implement the file scanner module. Describe what you need -- it sh
 Try something like:
 
 ```
-Implement the file scanner -- it should recursively walk directories, filter by extension, skip hidden dirs and things like node_modules, and return file paths with metadata. Then add two basic analysis rules: one that flags functions over N lines, and one that flags public functions without docstrings.
+In my project folder (workspace/sentinel), implement the file scanner -- it should recursively walk directories, filter by extension, skip hidden dirs and things like node_modules, and return file paths with metadata. Then add two basic analysis rules: one that flags functions over N lines, and one that flags public functions without docstrings.
 ```
 
 Claude may ask you about thresholds, which extensions to support by default, or how to define "public function" in your chosen language. These details are up to you.
@@ -158,7 +158,7 @@ Ask Claude to write tests for what you just built. Tell it you want tests for th
 Try something like:
 
 ```
-Write tests for the file scanner and both rules. Include tests with fixture files, make sure hidden dirs are skipped, test the extension filtering, and verify each rule catches violations and passes clean code. Then run them.
+In my project folder (workspace/sentinel), write tests for the file scanner and both rules. Include tests with fixture files, make sure hidden dirs are skipped, test the extension filtering, and verify each rule catches violations and passes clean code. Then run them.
 ```
 
 Watch Claude write tests, run them with its Bash tool, fix failures, and re-run. This is the build-test-fix-commit cycle.
@@ -174,16 +174,18 @@ Ask Claude to wire up a CLI so you can run Sentinel from the command line. Descr
 Try something like:
 
 ```
-Add a CLI with `sentinel scan <path>` to run analysis and print results, and `sentinel rules list` to show available rules. Wire it up to the scanner and rule engine we already have.
+In my project folder (workspace/sentinel), add a CLI with `sentinel scan <path>` to run analysis and print results, and `sentinel rules list` to show available rules. Wire it up to the scanner and rule engine we already have.
 ```
 
 ### 2.9 Manual Test
 
 ```
-! sentinel scan .
+! (cd workspace/sentinel && sentinel scan .)
 ```
 
-Or the equivalent command for your language. Scan the sentinel project itself and see what the analyzer finds.
+Or the equivalent command for your language. This command starts at the course root. If you started Claude inside the project folder, use the part after `&&`, for example `! sentinel scan .`. If the shell does not find `sentinel`, ask Claude for the command that runs it from the project folder. With a Python virtual environment, that can be `.venv/bin/sentinel scan .` (Windows: `.venv/Scripts/sentinel scan .`).
+
+Scan the sentinel project itself and see what the analyzer finds.
 
 **STOP -- What you just did:** You wired together the scanner, rule engine, and CLI into a working tool, then tested it on its own source code. Sentinel can now analyze real code. Running your analyzer on itself ("dog-fooding") is a great way to find gaps -- if Sentinel misses obvious issues in its own code, it needs better rules.
 
@@ -198,7 +200,7 @@ Ask Claude to commit everything on `feature/core` and merge it back to main.
 Try something like:
 
 ```
-Commit all changes on feature/core with a good commit message, then merge back to main.
+In my project folder (workspace/sentinel), commit all changes on feature/core with a good commit message, then merge back to main.
 ```
 
 **Note:** Real teams open a pull request and get a review here — we're fast-forwarding for solo learning. Module 10 covers the full PR + review workflow.
