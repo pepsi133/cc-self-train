@@ -253,7 +253,7 @@ The `context/` folder contains detailed reference documentation for every CC fea
 
 ## Updates
 
-On this branch nothing checks for updates by itself. `/start` does not fetch, pull or rewrite lesson files, and no hook contacts the network at session start. To take a newer version of the course, review the new commits first, then pull them yourself. `/sync` is a maintainer tool that rewrites lesson files from web content; a learner does not need it.
+On this branch nothing checks for updates by itself. `/start` does not fetch, pull or rewrite lesson files, and no hook contacts the network at session start. To take a newer version of the course, fetch it (`git fetch origin`), read the new commits (`git log --stat HEAD..origin/learner-fixes`), then merge them (`git merge --ff-only origin/learner-fixes`). `/sync` is a maintainer tool that rewrites lesson files from web content; a learner does not need it.
 
 ## Companion Resources
 

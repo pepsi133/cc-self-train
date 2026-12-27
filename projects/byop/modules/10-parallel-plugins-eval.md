@@ -437,4 +437,4 @@ Here are paths forward:
 - **Share your plugin.** If your plugin is useful for your project type, distribute it to your team or the community.
 - **Try a tutorial project.** Canvas, Forge, Nexus, and Sentinel cover the same features through guided, domain-specific builds -- and you will move through them fast now that you know the concepts.
 - **Build something new.** Take a project idea you have been putting off and build it with Claude Code from scratch. You have the full toolkit now -- go use it.
-- **Come back for updates.** This curriculum is actively maintained -- `git pull` to get updated modules, new feature coverage, and refined exercises. Check the [changelog](../../../CHANGELOG.md) to see what's new.
+- **Come back for updates.** This curriculum is actively maintained -- to get updated modules, fetch them (`git fetch origin`), read the new commits (`git log --stat HEAD..origin/<branch>`), then merge them (`git merge --ff-only origin/<branch>`). New commits can change the skills and hooks that run on your machine, so read them first. Check the [changelog](../../../CHANGELOG.md) to see what's new.

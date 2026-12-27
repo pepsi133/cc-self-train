@@ -376,4 +376,4 @@ Here are paths forward:
 
 **Try another project.** [Forge](../forge/) if you want to build a personal dev toolkit, or [Sentinel](../sentinel/) if you want to build a code analyzer and test generator. Both cover the same features through different domains -- and you'll move through them faster this time.
 
-**Come back for updates.** This curriculum is actively maintained -- `git pull` to get updated modules, new feature coverage, and refined exercises. Check the [changelog](../../../CHANGELOG.md) to see what's new.
+**Come back for updates.** This curriculum is actively maintained -- to get updated modules, fetch them (`git fetch origin`), read the new commits (`git log --stat HEAD..origin/<branch>`), then merge them (`git merge --ff-only origin/<branch>`). New commits can change the skills and hooks that run on your machine, so read them first. Check the [changelog](../../../CHANGELOG.md) to see what's new.

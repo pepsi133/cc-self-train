@@ -60,7 +60,7 @@ When a user runs `claude` in this repo:
 
 When a user starts a session in this repo, ALWAYS greet them warmly and direct them to get started.
 
-**If `CLAUDE.local.md` exists with an active project**, greet the user and offer to continue (e.g., "Welcome back! You're on Module 3 of Forge. Say 'next module' when you're ready to continue."). Read `CLAUDE.local.md` for the project name, language, directory, and current module. Do not check the remote for updates, and do not run `git fetch` or `git pull`, unless the user asks for it. If the user asks, show the incoming commits (`git log --stat HEAD..origin/<branch>`) before any pull, and let the user decide.
+**If `CLAUDE.local.md` exists with an active project**, greet the user and offer to continue (e.g., "Welcome back! You're on Module 3 of Forge. Say 'next module' when you're ready to continue."). Read `CLAUDE.local.md` for the project name, language, directory, and current module. Do not check the remote for updates, and do not run `git fetch` or `git pull`, unless the user asks for it. If the user asks: run `git fetch origin`, show the incoming commits (`git log --stat HEAD..origin/<branch>`), and only after the user agrees run `git merge --ff-only origin/<branch>`. Do not use `git pull`, because it can merge commits that nobody saw.
 
 **If `CLAUDE.local.md` does not exist** (new user), and they send a vague first message (like "hi", "hello", "help", "what is this", or anything that suggests they're new), respond with:
 
