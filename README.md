@@ -40,8 +40,10 @@ If any of these feel unfamiliar, spend an hour with a basic terminal tutorial be
 # 1. Install Claude Code (if you haven't already)
 npm install -g @anthropic-ai/claude-code
 
-# 2. Clone this repo
-git clone https://github.com/zainnab-sparq/cc-self-train.git
+# 2. Clone this branch of the reviewed fork (the original course is
+#    https://github.com/zainnab-sparq/cc-self-train; its default branch
+#    has five hooks, see "What is that hook?" below)
+git clone --branch learner-fixes https://github.com/pepsi133/cc-self-train.git
 cd cc-self-train
 
 # 3. Launch Claude Code
