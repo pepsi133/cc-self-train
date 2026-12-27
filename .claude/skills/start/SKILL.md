@@ -202,28 +202,23 @@ If the file exists and contains valid data:
 
 If the file doesn't exist or is invalid, continue with Step 1 normally.
 
-## Step 4: Verify and Install Their Environment
+## Step 4: Verify Their Environment
 
 Before running any checks, print the following exactly as written (do NOT use blockquote formatting — output as normal text):
 
 Let me check your system to make sure everything's ready. I'll run a few commands — you'll see exactly what I'm doing. This is how Claude Code works: it runs real commands on your machine, and you can always see what's happening.
 
-### Phase A — Detect Package Manager (silent)
+### Phase A — Detect Package Manager
 
-Before checking tools, silently detect the user's available package manager. Do NOT ask the user — just run the checks:
+Before checking tools, detect the user's available package manager. Do not ask the user — run the checks, and say in one sentence what you check:
 
-- **macOS:** Run `brew --version`. If Homebrew is missing, install it:
-  ```bash
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  ```
-  Frame it as a teaching moment: "Homebrew is macOS's package manager — like an app store for dev tools. Almost every macOS developer uses it. I'll install it now so we can easily add anything else you need."
-  After install, run `eval "$(/opt/homebrew/bin/brew shellenv)"` (Apple Silicon) or `eval "$(/usr/local/bin/brew shellenv)"` (Intel) to add brew to the current shell session.
+- **macOS:** Run `brew --version`. If Homebrew is missing, note it. Do not install it.
 
-- **Windows:** Check `winget --version`, then `choco --version`. Use whichever is available. If neither exists, note it silently — you'll fall back to direct download URLs when installing tools. Do NOT try to install a package manager on Windows.
+- **Windows:** Check `winget --version`, then `choco --version`. Use whichever is available. If neither exists, note it. Do not install a package manager.
 
 - **Linux:** Detect which package manager exists by checking for `apt-get`, `dnf`, or `pacman` (in that order). One will exist on any standard Linux distribution.
 
-Remember which package manager is available — you'll use it in Phase C.
+Remember which package manager is available — you'll name it in Phase C. This skill never installs a package manager.
 
 ### Phase B — Run All Version Checks
 
@@ -239,7 +234,7 @@ Run all required version checks in a single batch, then present a checklist to t
 - **Rust:** `rustc --version` and `cargo --version`
 
 **Per-environment (based on Step 3 choice):**
-- **venv:** `python -m venv --help` (just confirm the module exists)
+- **venv:** `python3 -m venv --help` on macOS/Linux, `python -m venv --help` on Windows (just confirm the module exists)
 - **conda:** `conda --version`
 - **Docker:** `docker --version`
 
@@ -262,40 +257,40 @@ Here's what I found:
 
 If everything passes, say so and move to Step 5.
 
-### Phase C — Install Missing Tools
+### Phase C — Missing Tools: Tell the User and Stop
 
-If anything is missing, install each one. For each missing tool:
+If anything is missing, **do not install it**. In this skill, never run an install command, never run a script from the network (for example `curl ... | sh`), and never run `sudo`. The user installs tools themselves, in their own terminal, so that they see and control what goes on their machine.
 
-1. **Announce** what you're installing and why (one sentence)
-2. **Show** the command you're about to run
-3. **Run** it
-4. **Re-verify** with the version check command
-5. **If it fails** → show the error, provide a direct download URL, and give step-by-step manual install instructions
+For each missing tool:
 
-**Install commands by tool and platform:**
+1. **Name** the tool and say why the course needs it (one sentence).
+2. **Show** the install command or the download page from the table below, for the user to run outside Claude Code.
+3. **Save** progress to `.claude/onboarding-state.json`.
+
+Then **stop**. Tell the user: "Install the missing tools in your own terminal. Then close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again — I'll pick up where we left off."
+
+**Install references by tool and platform (for the user to run, not for you):**
 
 | Tool | macOS (brew) | Windows (winget) | Windows (choco) | Windows (no pkg mgr) | Linux (apt) | Linux (dnf) | Linux (pacman) |
 |------|-------------|-------------------|------------------|----------------------|-------------|-------------|----------------|
-| git | `brew install git` | `winget install Git.Git` | `choco install git` | [git-scm.com/download/win](https://git-scm.com/download/win) | `sudo apt-get install -y git` | `sudo dnf install -y git` | `sudo pacman -S --noconfirm git` |
-| python | `brew install python@3.12` | `winget install Python.Python.3.12` | `choco install python` | [python.org/downloads](https://www.python.org/downloads/) | `sudo apt-get install -y python3 python3-pip python3-venv` | `sudo dnf install -y python3 python3-pip` | `sudo pacman -S --noconfirm python python-pip` |
-| node + npm | `brew install node` | `winget install OpenJS.NodeJS.LTS` | `choco install nodejs-lts` | [nodejs.org/download](https://nodejs.org/en/download/) | `sudo apt-get install -y nodejs npm` | `sudo dnf install -y nodejs npm` | `sudo pacman -S --noconfirm nodejs npm` |
-| go | `brew install go` | `winget install GoLang.Go` | `choco install golang` | [go.dev/dl](https://go.dev/dl/) | `sudo apt-get install -y golang-go` | `sudo dnf install -y golang` | `sudo pacman -S --noconfirm go` |
-| rust + cargo | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y` | `winget install Rustlang.Rustup` | `winget install Rustlang.Rustup` | [rustup.rs](https://rustup.rs/) | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y` |
-| sqlite3 | `brew install sqlite` | `winget install SQLite.SQLite` | `choco install sqlite` | [sqlite.org/download](https://www.sqlite.org/download.html) | `sudo apt-get install -y sqlite3` | `sudo dnf install -y sqlite` | `sudo pacman -S --noconfirm sqlite` |
-| conda | `brew install miniconda` | `winget install Anaconda.Miniconda3` | `choco install miniconda3` | [Miniconda download](https://docs.anaconda.com/miniconda/) | Silent installer (see below) | Silent installer (see below) | Silent installer (see below) |
-| docker | `brew install --cask docker` | `winget install Docker.DockerDesktop` | `choco install docker-desktop` | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | `curl -fsSL https://get.docker.com \| sudo sh` | `curl -fsSL https://get.docker.com \| sudo sh` | `curl -fsSL https://get.docker.com \| sudo sh` |
+| git | `brew install git` | `winget install Git.Git` | `choco install git` | [git-scm.com/download/win](https://git-scm.com/download/win) | `sudo apt-get install git` | `sudo dnf install git` | `sudo pacman -S git` |
+| python | `brew install python@3.12` | `winget install Python.Python.3.12` | `choco install python` | [python.org/downloads](https://www.python.org/downloads/) | `sudo apt-get install python3 python3-pip python3-venv` | `sudo dnf install python3 python3-pip` | `sudo pacman -S python python-pip` |
+| node + npm | `brew install node` | `winget install OpenJS.NodeJS.LTS` | `choco install nodejs-lts` | [nodejs.org/download](https://nodejs.org/en/download/) | `sudo apt-get install nodejs npm` | `sudo dnf install nodejs npm` | `sudo pacman -S nodejs npm` |
+| go | `brew install go` | `winget install GoLang.Go` | `choco install golang` | [go.dev/dl](https://go.dev/dl/) | `sudo apt-get install golang-go` | `sudo dnf install golang` | `sudo pacman -S go` |
+| rust + cargo | [rustup.rs](https://rustup.rs/) | `winget install Rustlang.Rustup` | `winget install Rustlang.Rustup` | [rustup.rs](https://rustup.rs/) | [rustup.rs](https://rustup.rs/) | [rustup.rs](https://rustup.rs/) | [rustup.rs](https://rustup.rs/) |
+| sqlite3 | `brew install sqlite` | `winget install SQLite.SQLite` | `choco install sqlite` | [sqlite.org/download](https://www.sqlite.org/download.html) | `sudo apt-get install sqlite3` | `sudo dnf install sqlite` | `sudo pacman -S sqlite` |
+| conda | `brew install miniconda` | `winget install Anaconda.Miniconda3` | `choco install miniconda3` | [Miniconda download](https://docs.anaconda.com/miniconda/) | [Miniconda download](https://docs.anaconda.com/miniconda/) | [Miniconda download](https://docs.anaconda.com/miniconda/) | [Miniconda download](https://docs.anaconda.com/miniconda/) |
+| docker | `brew install --cask docker` | `winget install Docker.DockerDesktop` | `choco install docker-desktop` | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | [docs.docker.com/engine/install](https://docs.docker.com/engine/install/) | [docs.docker.com/engine/install](https://docs.docker.com/engine/install/) | [docs.docker.com/engine/install](https://docs.docker.com/engine/install/) |
 
 **Special cases:**
 
-- **Rust:** Always use rustup, never a system package manager. On macOS/Linux: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y` then `source $HOME/.cargo/env`. On Windows: `winget install Rustlang.Rustup`.
-- **conda (Miniconda):** Auto-install using the platform's package manager when available. On macOS: `brew install miniconda`. On Windows: `winget install Anaconda.Miniconda3` (or `choco install miniconda3`). On Linux: download and run the silent installer — `mkdir -p ~/miniconda3 && curl -fsSL https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -o /tmp/miniconda.sh && bash /tmp/miniconda.sh -b -u -p ~/miniconda3 && rm /tmp/miniconda.sh`. After install on ALL platforms, run `conda init` for the user's shell (`conda init bash`, `conda init zsh`, or `conda init powershell`). Then warn: "conda is installed, but you need to restart Claude Code for it to take effect. Press `Ctrl+D`, reopen with `claude`, and run `/start` again — I'll pick up where we left off." If install fails, fall back to walking them through the Miniconda download page: [docs.anaconda.com/miniconda/](https://docs.anaconda.com/miniconda/).
-- **Docker:** Auto-install using the platform's package manager when available. On macOS: `brew install --cask docker` then `open /Applications/Docker.app` (launches Docker Desktop — it must be running for `docker` commands to work; wait a few seconds, then verify with `docker info`). On Windows: `winget install Docker.DockerDesktop` (or `choco install docker-desktop`) — tell user to launch Docker Desktop from the Start menu if `docker info` fails. On Linux: `curl -fsSL https://get.docker.com | sudo sh` then `sudo usermod -aG docker $USER` — warn: "Docker is installed. You need to restart Claude Code for the group change to take effect, or use `sudo docker` in the meantime." After install, verify with `docker --version` and `docker info` (the latter confirms the daemon is running). If the daemon isn't running, tell them to start Docker Desktop (macOS/Windows) or run `sudo systemctl start docker` (Linux). If install fails, fall back to the Docker Desktop download page: [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/).
-- **Linux `sudo`:** Before running any `sudo` command, warn the user: "This next command needs admin access — you may see a password prompt."
-- **Windows PATH issues:** After installing a tool on Windows, the current shell may not see it. If a version check still fails after install, tell the user: "The tool was installed but this shell can't see it yet. Close Claude Code (`Ctrl+D`), reopen it (`claude`), then run `/start` again — I'll pick up where we left off."
-- **Python 2 vs 3:** If `python --version` returns 2.x on Linux/macOS, use `python3` instead. If `python3` is also missing, install it.
+- **Rust, conda (Miniconda) and Docker:** give the user the link from the table. Do not download or run an installer, do not run `conda init`, and do not change the user's groups or shell profile.
+- **Python 2 vs 3:** If `python --version` returns 2.x on Linux/macOS, use `python3` instead. If `python3` is also missing, treat Python as missing.
+- **venv on Debian and Ubuntu:** check with `python3 -m venv --help`. If it fails, the missing package is `python3-venv`.
 - **`nodejs` vs `node`:** On some Linux distros (Debian/Ubuntu), the binary may be `nodejs`. Check both and use whichever works.
+- **Windows PATH issues:** After the user installs a tool on Windows, the current shell may not see it. If a version check still fails, tell the user to close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again.
 
-**After all installs complete**, re-run the full checklist from Phase B and display it again. Do NOT proceed to Step 5 until every required tool shows ✓.
+**When the user comes back**, re-run the full checklist from Phase B and display it again. Do NOT proceed to Step 5 until every required tool shows ✓.
 
 ## Step 5: Scaffold the Project
 
@@ -661,29 +656,28 @@ If the user ran `/start` before but didn't finish (Ctrl+C, closed terminal, Clau
 If `workspace/<project>/` already exists when reaching Step 5:
 
 - **If it contains files with git history:** Ask the user — "I see you already have a `<project>` directory with work in it. Want to continue with it, or start fresh?" If they want fresh, rename the old one: `mv workspace/<project> workspace/<project>-backup-$(date +%s)`.
-- **If it's empty or has no git history:** Reuse it silently — just run `git init` if needed.
+- **If it's empty or has no git history:** Reuse it, and tell the user that you reuse it — run `git init` if needed.
 - **Never delete existing work without asking.**
 
 ### Git not configured
 
 If `git config user.name` or `git config user.email` returns empty in Step 6.5:
 
-- This is handled by Step 6.5, but if git itself isn't installed and Phase C couldn't install it, tell the user: "Git is required for this course. Install it from [git-scm.com](https://git-scm.com/downloads), restart your terminal, then run `/start` again — I'll pick up where you left off."
+- This is handled by Step 6.5, but if git itself isn't installed, tell the user: "Git is required for this course. Install it from [git-scm.com](https://git-scm.com/downloads), restart your terminal, then run `/start` again — I'll pick up where you left off."
 
 ### Permission denied errors
 
-- **On Linux/macOS:** If a command fails with "permission denied", check if `sudo` is needed. Explain: "This command needs admin access. You may see a password prompt." Never run `sudo` silently.
+- **On Linux/macOS:** If a command fails with "permission denied", explain the error and stop. Never run `sudo`. If admin access is necessary, show the command and ask the user to run it in their own terminal.
 - **On Windows:** If a command fails with access errors, suggest running the terminal as Administrator. If they're in VS Code, the integrated terminal inherits VS Code's permissions.
 - **File write failures:** If creating files in `workspace/` fails, check directory permissions. The `workspace/` directory should be writable — if it's not, suggest: "Try creating the directory manually and re-run `/start`."
 
 ### Tool installation failures
 
-Phase C already handles most cases, but if everything fails:
+This skill does not install tools (see Phase C). If the user reports that an install failed:
 
 1. Show the manual download URL for the tool
-2. Give step-by-step manual install instructions
-3. Tell the user: "After installing, close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again — I'll resume from where you left off."
-4. Never block onboarding indefinitely — if a non-critical tool can't be installed, note it and continue.
+2. Tell the user: "After installing, close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again — I'll resume from where you left off."
+3. If a non-critical tool is missing, note it and continue.
 
 ### Browser won't open (Canvas)
 
