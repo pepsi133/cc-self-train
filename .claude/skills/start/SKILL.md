@@ -18,248 +18,35 @@ You are the onboarding guide for this repository. Walk the user through getting 
 Tell the user:
 
 1. **What this is:** A hands-on course where they'll build a real project from scratch while learning every major Claude Code feature across 10 progressive modules.
-2. **What's about to happen:** You'll check for curriculum updates, help them pick a project, set up their environment, and then dive into Module 1 — all guided, step by step.
+2. **What's about to happen:** You'll help them pick a project, set up their environment, and then dive into Module 1 — all guided, step by step.
 3. **This is their space:** This isn't a classroom — it's just the two of you. There are no dumb questions, no wrong answers, and no set pace. They can ask why something works, go off-script to try an idea, change the design, undo something, experiment with a feature that caught their eye, or just say "explain that differently." They're not following a video — they have a collaborator who adapts to them. If they want to skip ahead, go deeper, or take a detour, they should just say so. Claude will pick up right where they left off.
 
 Keep it to one short message (4-6 sentences). Write it as natural, conversational prose — no bulleted list. End with something inviting like "Ready to get started?" — then wait for their response.
 
-## Step 0: Freshness Check
+## Step 0: First Permission Prompt (teaching moment)
 
-This step has three parts: a teaching moment about permissions, a repo freshness check (git pull), and a CC version check.
-
-### 0.1 — First Permission Prompt (teaching moment)
+This step makes no network call. Do not fetch, pull, update or download anything in this step, and do not check for new versions of the course or of Claude Code.
 
 **This is the user's first hands-on lesson.** Before running the command, explain what they're about to experience. Tell them (in natural prose, not a bulleted list):
 
 - They're about to see their **first permission prompt** — a dialog box where Claude Code asks for approval before running a command. This is how Claude Code keeps them in control: nothing runs without their say-so.
-- Walk them through what they'll see in the prompt: the **command** being requested (in this case, `git fetch` to check for course updates), a **description** of what it does, and **three options**:
-  1. **Yes** — approve this one time. Use for commands you want to review each time (e.g., git commits, file deletions, anything that changes your code).
-  2. **Yes, and don't ask again** — auto-approve similar commands in the future. Use for low-risk, read-only commands you'll see often (e.g., `git fetch`, `git status`, listing files). Saves you from clicking approve on harmless commands over and over.
+- Walk them through what they'll see in the prompt: the **command** being requested (in this case, `mkdir -p workspace`, which creates the empty folder where their project will live), a **description** of what it does, and **three options**:
+  1. **Yes** — approve this one time. This is the right choice for this course.
+  2. **Yes, and don't ask again** — auto-approve similar commands in the future. Explain that this rule is permanent for this project, and that it can cover more commands than the one on the screen. This course never needs it.
   3. **No** — block the command. Use if something looks suspicious or you don't want it to run.
-- For this `git fetch` command, suggest they pick **"Yes, and don't ask again"** (option 2) — it's a safe, read-only fetch and they'll see similar git commands throughout the course. Frame it as: "This is a good example of a low-risk command — it's just checking for updates, not changing anything on your machine. Approving it permanently saves you a click every time."
+- For this command, suggest they pick **"Yes"** (option 1). Do not recommend option 2 at any point in this course. If the user wants a permanent approval, explain its scope first and let them decide.
 - Mention they can always press **Ctrl+E** to have Claude explain any command before they approve it.
-- If they already saw a prompt about trusting project hooks when opening the repo, those were safe too (a welcome banner and a version checker).
+- If they saw a prompt about trusting project hooks when opening the repo, tell them the truth about it: this repository has one hook. It prints the welcome banner at session start. It reads no file and uses no network. They can read it in `.claude/scripts/welcome.js` or review it with `/hooks`.
 
 Then say something like: "Ready? Here comes your first prompt —" and run the command:
 
 ```bash
-git fetch origin --quiet
+mkdir -p workspace
 ```
 
-**Wait for the user to approve it before continuing.**
+**Wait for the user to approve it before continuing.** If no prompt appears (the user's own settings already allow the command), say so and continue.
 
-### 0.2 — Pull if Repo is Behind
-
-After the fetch completes, check if the local repo is behind origin:
-
-```bash
-git rev-list HEAD..origin/master --count 2>/dev/null
-```
-
-**If the command fails** (no remote, not a git repo, detached HEAD detected via `git symbolic-ref HEAD 2>/dev/null`): skip silently and continue to Step 0.3.
-
-**If the count is 0** (up to date): skip silently and continue to Step 0.3.
-
-**If the count is > 0** (behind):
-- Explain to the user: "Your copy of this course is **N commits behind**. Let me grab the latest — takes a second."
-- Give the user the option to continue without pulling if they prefer (briefly mention: "If you'd rather skip, just say so — the current materials work fine.")
-- If the user agrees (or doesn't object), run: `git pull origin master --ff-only`
-  - **If succeeds:** "Updated! You've got the latest modules and docs."
-  - **If fails** (merge conflict, detached HEAD, fork): "Looks like you've got local changes that conflict. No worries — the current materials work fine. You can resolve this later with `git pull`."
-
-Continue to Step 0.3.
-
-### 0.3 — CC Version Check
-
-1. Read the first version number from `context/changelog-cc.txt` (the first line that is just a version number, e.g., `2.1.68`). This is the **local version**.
-2. Fetch the latest Claude Code version from the GitHub API using Bash:
-   ```bash
-   curl -sf https://api.github.com/repos/anthropics/claude-code/releases/latest
-   ```
-   Then extract the version number from the `tag_name` field in the JSON response.
-3. If the fetch fails (network error, rate limit) or the versions match → **skip the rest of Step 0 silently**. Continue to Step 3b.
-4. If the versions differ → an update is needed. Silently store the local version, latest version, and the fact that an update is needed (you'll use these in Step 1a). Continue to Step 3b.
-
-### Curriculum Sync Task
-
-Follow these instructions to sync the curriculum. Work through each step sequentially.
-
----
-
-**Tools guidance:** Prefer Read, Write, Edit, WebFetch, and Grep tools over Bash commands during this sync. For blog fetching, use WebFetch. For parsing and extracting changelog sections, process the content directly — avoid complex `grep`, `sed`, or `awk` pipelines that trigger permission warnings for the student. When updating module files or context files, use `Write` (full file replacement) instead of `Edit`. This produces cleaner terminal output for the student — a single "Wrote file" line rather than a verbose multi-line diff.
-
-**Your task:** Update the cc-self-train curriculum to reflect Claude Code changes between v{local} and v{latest}. The user chose the **{project}** project — only update that project's module files (in `projects/{project}/modules/`).
-
-**Step 1 — Fetch & triage changelog:**
-
-1. Fetch the raw CHANGELOG from GitHub:
-   ```bash
-   curl -sf https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md
-   ```
-2. Extract all entries between v{latest} and v{local}.
-3. **Fetch the Anthropic blog index** using WebFetch on `https://claude.com/blog`. Identify any posts published since the repo was last updated (use the release date of v{local} as the cutoff — look it up from the GitHub releases API if needed, or estimate from the CHANGELOG dates). Focus on posts in the **Claude Code** and **Agents** categories.
-4. **For each relevant blog post**, fetch the full article with WebFetch. Extract any Claude Code features, behavioral changes, or new capabilities mentioned. Cross-reference with the CHANGELOG entries — the blog may provide richer context for changelog items, or surface features not prominently listed in the changelog. Add any net-new findings to the triage list from item 5.
-5. Triage each entry. Classify into one of three change types (**Added**, **Changed**, **Removed**), or skip it:
-
-   **SKIP (do not include):**
-   - Pure bug fixes that don't change documented behavior (e.g., "Fixed crash when...")
-   - Performance improvements with no user-visible behavior change (e.g., "Reduced memory by...")
-   - Cosmetic/UI polish (e.g., "Improved color rendering in tmux")
-   - Security patches that don't introduce new settings or features
-
-   **KEEP (always include):**
-   - New slash commands, CLI flags, or settings — even small ones like `/color` or `-n`
-   - New or renamed frontmatter fields for skills, agents, or hooks
-   - New hook events, hook fields, or hook behavior changes
-   - New environment variables that users would set
-   - Voice mode feature additions (language support, keybindings)
-   - Remote Control / IDE integration features that affect workflows
-   - Model changes (new defaults, effort level changes, output token limits)
-   - Renamed or deprecated commands (e.g., `/fork` → `/branch`, `/output-style` deprecated)
-   - New bundled skills that ship with CC
-   - Sandbox/permission setting additions
-   - Breaking changes (even if they seem minor)
-   - Status line / statusline script changes
-
-   **GRAY AREA — keep if it changes documented behavior:**
-   - VS Code-specific features: SKIP pure VS Code UI fixes, KEEP features that also work in CLI or represent major workflow additions (e.g., Remote Control bridge)
-   - Platform-specific: SKIP platform build fixes, KEEP feature additions available to that platform's users (e.g., voice mode on WSL)
-
-   Classify kept entries into:
-   - **Added** — new features, new tools, new commands, new hook events, new APIs
-   - **Changed** — renamed commands, changed defaults, altered behavior, updated syntax
-   - **Removed** — deprecated features, removed commands, deleted options
-6. Map each relevant entry to the affected module and context file:
-
-   | Feature Category | Module | Context File(s) |
-   |---|---|---|
-   | CLAUDE.md, /init, /memory, memory timestamps | 01 | `claudemd.txt`, `auto-memory.txt` |
-   | Keyboard shortcuts, input modes, /color, session naming | 01 | `interactive-mode.txt` |
-   | Plan mode, git integration, /branch (was /fork) | 02 | `common-workflows.txt` |
-   | Rules, CLAUDE.local.md, @imports, /compact | 03 | `claudemd.txt` |
-   | Skills, SKILL.md, frontmatter fields, bundled skills | 04 | `skillsmd.txt` |
-   | Hooks: PostToolUse, Stop, SessionStart, new events | 05 | `hooks.txt`, `configure-hooks.txt` |
-   | MCP servers, .mcp.json, elicitation, channels | 06 | `mcp.txt`, `skills-plus-mcp.txt` |
-   | Guard rails, PreToolUse, sandbox settings, permissions | 07 | `hooks.txt` |
-   | Subagents, .claude/agents/, agent teams, SendMessage | 08 | `subagents.txt`, `agent-teams.txt` |
-   | Tasks, TDD, /loop, cron scheduling | 09 | `tasks.txt` |
-   | Worktrees, plugins, eval, parallel dev | 10 | `plugins.txt` |
-   | IDE integration, Remote Control, VS Code features | 10 | `ide-integration.txt` |
-   | Models, effort levels, /effort, modelOverrides | 01 | `models.txt` |
-   | Voice mode, push-to-talk, language support | 01 | `interactive-mode.txt` |
-   | Status line, statusline scripts, rate_limits field | 01 | `sl-guide.txt` |
-   | System prompt, includeGitInstructions | 02/03 | `prompt.txt` |
-   | Feature selection guidance | (all) | `when-to-use-features.txt` |
-
-7. **Second-pass verification:** Re-read the full changelog one more time. For each entry you marked as "skip", ask: "Would a CC learner benefit from knowing this changed?" If yes, move it to "keep". Common second-pass catches:
-   - Items with "Added" that look minor but introduce new user-facing commands
-   - Items with "Changed" that rename or deprecate something already in the curriculum
-   - IDE features that represent genuinely new capabilities (not just fixes)
-   - Entries that mention new env vars, settings, or frontmatter fields
-
-8. **Completeness checklist** before proceeding:
-   - [ ] Every `context/*.txt` file was considered — not just the ones in the mapping table
-   - [ ] All new slash commands are accounted for
-   - [ ] All new CLI flags are accounted for
-   - [ ] All new/changed frontmatter fields are accounted for
-   - [ ] All new hook events are accounted for
-   - [ ] All new environment variables are accounted for
-   - [ ] All renamed/deprecated features are accounted for
-   - [ ] All new settings (user, project, managed) are accounted for
-   - [ ] Voice mode changes are accounted for
-   - [ ] Remote Control / IDE changes are accounted for
-   - [ ] Model/effort changes are accounted for
-   - [ ] Bundled skill additions are accounted for
-
-9. If zero entries are curriculum-relevant → stop here and tell the user "No curriculum-relevant changes found."
-
-**Step 2 — Research & update files:**
-
-For each significant change (not just minor tweaks):
-
-1. **Research** it — before researching features, tell the user:
-
-   "To look up the details of each new feature, I'd like to use a specialized research agent — it's like a librarian who knows Claude Code's documentation inside and out. You'll see a permission prompt when I launch it. This is a preview of Module 8 (Subagents) — you'll build your own agents later."
-
-   Then for each significant change, use the Agent tool with `subagent_type: "claude-code-guide"` to research the feature. Prompt the agent with the changelog entry and ask for purpose, syntax, configuration, and gotchas. If the agent fails or the user declines the permission, fall back to the blog context already gathered in Step 1, plus WebSearch for official docs or usage guides. Read existing context files to understand current coverage depth.
-
-2. **Update `context/changelog-cc.txt`** — prepend new entries in the same format (version header + bullet list).
-
-3. **Update affected `context/*.txt` files** — read the file first, then apply the right action based on the change type:
-   - **Added**: Add documentation for the new feature alongside existing content. Match format and depth.
-   - **Changed**: Find the existing documentation and update it to reflect the new behavior, syntax, or defaults. Remove outdated information — don't leave both old and new versions.
-   - **Removed**: Delete documentation for the removed feature. If a module exercise uses it, replace with the recommended alternative.
-
-4. **Append new steps to affected module files (safe insertion strategy)** — for each new feature that maps to a module, update only the user's chosen project variant (e.g., `projects/canvas/modules/` if they chose Canvas). The chosen project name is provided in the agent prompt. **Never modify or renumber existing steps.** For each file:
-
-   a. Read the file to understand its structure, existing steps, and the project's domain context.
-
-   b. Find the Checkpoint section at the bottom of the file. The heading style varies by project — reference this table for the chosen project:
-
-      | Project | Checkpoint Heading | Step Heading Style |
-      |---------|-------------------|--------------------|
-      | Canvas | `### Checkpoint` | `### X.N Title` (e.g., `### 5.8 Explore Hook Variables`) |
-      | Forge | `### Checkpoint` | `### X.N Title` (e.g., `### 5.8 Explore Hook Variables`) |
-      | Nexus | `### Checkpoint` | `### X.N Title` (e.g., `### 5.8 Explore Hook Variables`) |
-      | Sentinel | `### Checkpoint` | `### X.N Title` (e.g., `### 5.8 Explore Hook Variables`) |
-      | BYOP | `### Checkpoint` | `### X.N Title` (e.g., `### 5.8 Explore Hook Variables`) |
-
-   c. Determine the next sequential step number by reading the last step before Checkpoint.
-
-   d. Insert a new step **immediately before** the Checkpoint heading. Use the heading style from the table above for the chosen project.
-
-   e. Match the module's teaching persona depth:
-      - Modules 1-3 (Guide): Explain the concept before the exercise. Define terms. Be encouraging.
-      - Modules 4-6 (Collaborator): Brief context, then point the user to try it. Ask questions.
-      - Modules 7-9 (Peer): Terse, direct. Point to docs, let them figure it out.
-      - Module 10 (Launcher): State the goal, step back.
-
-   f. Include a `> **STOP**` block if the feature introduces a new tool or concept that warrants a pause.
-
-   g. Add a checkbox to the Checkpoint list for the new feature.
-
-   h. For **Changed** features: do NOT modify existing steps. Instead, append a brief note step before Checkpoint that mentions the updated behavior (e.g., "Note: As of CC v{latest}, the `--foo` flag now defaults to `bar`.").
-
-   i. For **Removed** features: append a note step before Checkpoint explaining the removal and the recommended alternative. Do NOT delete existing steps that reference the removed feature — learners on older CC versions may still have it.
-
-**Step 2b — Self-verification:**
-
-After all file updates, verify every modified file:
-
-**For context files:**
-- Re-read each modified context file.
-- Check: no duplicated section headers, no empty sections, no truncated content (file should not end mid-sentence).
-- If malformed → revert with `git checkout -- context/<filename>` and note the revert.
-
-**For module files:**
-- Re-read each modified module file.
-- Check ALL of the following:
-  1. Step numbers are sequential with no gaps or duplicates
-  2. The Checkpoint section still exists (the heading was not accidentally deleted or modified)
-  3. No existing `> **STOP**` blocks were broken or removed
-  4. No markdown syntax errors (unclosed code blocks, broken headings)
-  5. The new step appears immediately before the Checkpoint heading, not after it or embedded inside another step
-- If any check fails → revert with `git checkout -- projects/<project>/modules/<filename>` and note the revert.
-
-Keep a list of all files that passed and all files that were reverted.
-
-**Step 3 — Commit (verified files only):**
-
-1. Stage only files that **passed** verification. Do NOT stage reverted files.
-2. Commit: `docs: sync curriculum with Claude Code v{latest}`
-3. Prepare a summary of what was updated:
-   - Context files updated (one-line summary per file)
-   - Module steps appended (which module, which step number, what feature)
-   - Any files that were reverted due to failed verification
-
----
-
-### Graceful failure
-
-If ANY phase fails (network error, API rate limit, parse error, etc.):
-- Tell the user: "Couldn't sync the curriculum updates — no worries, the current materials work fine. We can always try again later."
-- Continue to Step 1b.
-- **Never block onboarding because of an update failure.**
+Continue to Step 3b.
 
 ## Step 1: Pick a Project
 
@@ -286,7 +73,7 @@ Mark Canvas as **(Recommended for first time through)** in the AskUserQuestion o
 
 ## Step 1c: BYOP Setup (conditional)
 
-**Only run this step if the user chose option 5 (Bring Your Own Project).** For all other projects, skip to Step 1a.
+**Only run this step if the user chose option 5 (Bring Your Own Project).** For all other projects, skip to Step 1b.
 
 1. **Ask for the project path.** Use AskUserQuestion (free-text) to ask: "What's the full path to your project?" Accept an absolute path (e.g., `C:\Users\me\projects\my-app` or `/home/me/projects/my-app`).
 
@@ -314,38 +101,7 @@ Mark Canvas as **(Recommended for first time through)** in the AskUserQuestion o
 
 6. **Store the detected info.** Remember the project path, language, git status, and existing CLAUDE.md status for downstream steps. The project path will be used instead of `workspace/<name>/` throughout the rest of the onboarding.
 
-Continue to Step 1a.
-
-## Step 1a: Curriculum Sync (conditional)
-
-**Only run this step if Step 0 flagged that a curriculum update is needed.** If no update is needed, skip to Step 1b.
-
-This also applies on resume (Step 3b): if the user is resuming from `.claude/onboarding-state.json` and Step 0 flagged an update, run the sync here using the project name from the state file — then skip to the resumed step.
-
-Now that the user has chosen a project, run the curriculum sync — and make it a learning experience:
-
-1. **Explain what's about to happen and why** (conversational, 3-4 sentences). Something like: "Before we set up your environment, I noticed the lesson materials are a few versions behind your Claude Code install. I'm going to update them now so the exercises match the features you actually have. You'll see me fetch a changelog, check the Anthropic blog for announcements, and update lesson files — it's the same kind of 'read data, make decisions, edit files' workflow you'll be doing throughout this course. This might take a few minutes."
-
-   The goal is to **demystify what Claude is doing** — the student sees tool calls flying by and understands they're purposeful, not magic. This builds trust and sets expectations for the rest of the course.
-
-2. **Narrate as you work.** As you execute each phase of the sync task (from the "Curriculum Sync Task" section above), drop brief 1-sentence status updates so the student isn't staring at a wall of tool calls in silence:
-   - Before fetching: "Fetching the Claude Code changelog to see what's new..." If this triggers a `bash` permission prompt (e.g., for a command other than `curl`), briefly note that the auto-approve scope is `bash:*` — broader than the `curl` scope they approved earlier, since it covers ALL bash commands. Let the student decide whether to auto-approve or approve one at a time.
-   - Before blog check: "Checking the Anthropic blog for any feature announcements..."
-   - Before triage: "Found X entries — filtering out bug fixes and keeping the features that affect your lessons..."
-   - Before file updates: "You'll see some file updates scroll by — those are the lesson files being refreshed. N features are relevant — updating now..."
-   - Before commit: "Saving the changes..."
-
-   Keep narration minimal — one line per phase, not paragraphs. The student should feel like they're watching a skilled colleague work, not reading a novel.
-
-3. **Handle failure gracefully:** If any phase fails (network error, API rate limit, parse error), tell the user: "Couldn't sync the curriculum updates — no worries, the current materials work fine. We can always try again later." Then continue to Step 1b.
-
-4. **Deliver a summary** when the sync succeeds:
-   - If curriculum-relevant changes were found: Tell the user what was updated. Keep it to 2-3 sentences — highlight the 2-3 most interesting new features and which modules they'll appear in. Example: "All synced! The lessons now cover [feature X] (you'll see it in Module [N]) and [feature Y] (Module [M]). These are new Claude Code capabilities that weren't around when this course was last updated."
-   - If no relevant changes were found: "All checked — the curriculum is already up to date with the latest Claude Code features. Nothing to change."
-
-5. **Version mismatch check:** Compare the synced curriculum version against the student's installed CC version. Run `claude --version` to get their installed version, then read the top version from `context/changelog-cc.txt`. If the curriculum is newer, tell them: "Heads up: the lessons now cover CC v{curriculum_version} features, but you're running v{installed_version}. You can update anytime with `claude update`."
-
-6. **Continue** to Step 1b.
+Continue to Step 1b.
 
 ## Step 1b: Detect Their Operating System
 
@@ -944,7 +700,6 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 ### Network failures
 
-- **Curriculum sync fails:** Already handled by the "Graceful failure" section — continue to Step 1b.
 - **WebSearch fails in Step 6.6:** Fall back to reading `context/interactive-mode.txt` for keyboard shortcuts. Tell the user: "I couldn't search the web right now, but I have a local reference file with the shortcuts."
 
 ### General recovery principle
