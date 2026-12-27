@@ -355,7 +355,7 @@ Based on the environment choice from Step 3, also scaffold environment files:
   dependencies:
     - python=3.12
   ```
-- Run `conda env create -f environment.yml` in the project directory. If the environment already exists, run `conda env update -f environment.yml --prune` instead.
+- Do not create the environment yourself: `conda env create` downloads and installs packages. Show the command `conda env create -f environment.yml` (or `conda env update -f environment.yml --prune` if the environment already exists) and ask the user to run it in the project directory.
 - Tell them how to activate: `conda activate <project-name>`
 
 **If they chose Docker:**
