@@ -226,9 +226,10 @@ Run all required version checks in a single batch, then present a checklist to t
 
 **Always required:**
 - `git --version`
+- `node --version` — the welcome hook and the module renderer (`.claude/scripts/render-module.js`) run with Node.js, for every project and language. On some Linux distros the command is `nodejs` — check both.
 
 **Per-language (based on Step 2 choice):**
-- **Python:** `python3 --version` (macOS/Linux) or `python --version` (Windows) — need 3.10+. If the command returns Python 2.x, treat it as missing. On Linux, also try `python3` if `python` returns 2.x.
+- **Python:** `python3 --version` (macOS/Linux) or `python --version` (Windows) — need 3.10+. If the command returns Python 2.x, treat it as missing.
 - **TypeScript/Node:** `node --version` (need 18+) and `npm --version`. On some Linux distros, the command is `nodejs` instead of `node` — check both.
 - **Go:** `go version` (need 1.21+)
 - **Rust:** `rustc --version` and `cargo --version`
@@ -340,7 +341,7 @@ Create a `.gitignore` in the project directory appropriate for the chosen langua
 Based on the environment choice from Step 3, also scaffold environment files:
 
 **If they chose venv:**
-- Run `python -m venv .venv` (or `python3 -m venv .venv` on macOS/Linux) in the project directory
+- Run `python3 -m venv .venv` (Windows: `python -m venv .venv`) in the project directory
 - Tell them how to activate using their OS-specific command:
   - **macOS/Linux:** `source .venv/bin/activate`
   - **Windows:** `.venv\Scripts\activate`
