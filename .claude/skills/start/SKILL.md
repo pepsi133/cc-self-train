@@ -30,13 +30,31 @@ This step makes no network call. Do not fetch, pull, update or download anything
 **This is the user's first hands-on lesson.** Before running the command, explain what they're about to experience. Tell them (in natural prose, not a bulleted list):
 
 - They're about to see their **first permission prompt** — a box in the terminal, under the conversation, where Claude Code asks for approval before running a command. Describe how it looks so they can recognise it: it shows the command, then the question **"Do you want to proceed?"**, then a short numbered list of answers. They choose an answer with the arrow keys and Enter, or with the number key. The words "permission prompt" do not appear in the box, so always name it by its question. This is how Claude Code keeps them in control: nothing runs without their say-so.
-- Walk them through what they'll see in the prompt: the **command** being requested (in this case, `mkdir -p workspace`, which creates the empty folder where their project will live), a **description** of what it does, and these options (the exact list depends on the Claude Code version):
+- Show them this example before the real box appears. Print it as a code block. It is the box as Claude Code 2.1.358 shows it for this command (the second line is written by Claude each time, and `<folder>` is the folder of the session):
+
+  ```text
+  Bash command
+  Create the empty folder where your project will live
+  ----------------------------------------------------
+  mkdir -p workspace
+  ----------------------------------------------------
+
+  Do you want to proceed?
+  ❯ 1. Yes
+    2. Yes, and always allow access to <folder> from this project
+    3. Yes, and switch to auto mode · auto mode handles these prompts for you
+    4. No
+
+  tab to amend · ctrl+x r to report unwanted prompt · esc to cancel
+  ```
+
+- Walk them through it: the **description** of what the command does, the **command** itself (`mkdir -p workspace`, which creates the empty folder where their project will live), the question, and the answers. The exact answers depend on the command and on the Claude Code version, so read the real box with them:
   1. **Yes** — approve this one time. This is the right choice for this course.
-  2. **Yes, and don't ask again** — auto-approve similar commands in the future. Explain that this rule is permanent for this project, and that it can cover more commands than the one on the screen. This course never needs it.
-  3. **No** — block the command. Use if something looks suspicious or you don't want it to run.
-  A newer version can show one more answer, **"Yes, and switch to auto mode"**. This course does not use it. Auto mode is a subject of Module 7.
-- For this command, suggest they pick **"Yes"** (option 1). Do not recommend option 2 at any point in this course. If the user wants a permanent approval, explain its scope first and let them decide.
-- Mention they can always press **Ctrl+E** to have Claude explain any command before they approve it.
+  2. **Yes, and always allow ...** (older versions: "Yes, and don't ask again") — a standing approval. Explain that this rule stays for this project, and that it can cover more than the one command on the screen. This course never needs it.
+  3. **Yes, and switch to auto mode** — Claude Code then decides about most prompts itself. This course does not use it before Module 7, where auto mode is a subject.
+  4. **No** — block the command. Use if something looks suspicious or you don't want it to run.
+- For this command, suggest they pick **"Yes"** (answer 1). Do not recommend a standing approval or the switch to auto mode at any point before Module 7. If the user wants one, explain its scope first and let them decide.
+- Tell them that they can always answer **No** and ask you to explain the command first. Nothing is lost: you can request the same command again.
 - If they saw a prompt about trusting project hooks when opening the repo, tell them the truth about it: this repository has one hook. It prints the welcome banner at session start. It reads no file and uses no network. They can read it in `.claude/scripts/welcome.js` or review it with `/hooks`.
 
 Then say something like: "Ready? Here comes your first prompt —" and run the command:
