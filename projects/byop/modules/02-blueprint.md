@@ -25,7 +25,7 @@ Dev B enters plan mode first and asks the same question. Claude produces a 6-ste
 
 Same model, same task, same prompt. **The difference is plan mode.** You spend 2 minutes planning to save 3 hours untangling. Use it every time the answer might touch more than one file.
 
-So far, you've been talking to Claude in normal mode -- you say something, Claude does it. Press `Shift+Tab` to switch to plan mode. You will see the mode indicator change. In plan mode, Claude analyzes and plans without making changes. **Instead of writing code, Claude thinks *with* you -- it analyzes, suggests architecture, and asks clarifying questions, but doesn't touch any files.** This is where you design before you build.
+So far, you've been talking to Claude in manual mode -- you say something, Claude does it. Press `Shift+Tab` until the mode indicator shows `plan mode on` (from manual mode that is two presses). You will see the mode indicator change. In plan mode, Claude analyzes and plans without making changes. **Instead of writing code, Claude thinks *with* you -- it analyzes, suggests architecture, and asks clarifying questions, but doesn't touch any files.** This is where you design before you build.
 
 Alternatively, type:
 
@@ -79,7 +79,7 @@ Either default is great for what we are doing. Module 8 (subagents) shows when a
 
 ### 2.4 Exit Plan Mode and Execute
 
-Press `Shift+Tab` to return to normal mode. Now tell Claude to start building -- but scope it down. You do not want the entire feature at once. Pick the smallest piece that is independently useful:
+Press `Shift+Tab` until the mode indicator shows manual mode again. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. Now tell Claude to start building -- but scope it down. You do not want the entire feature at once. Pick the smallest piece that is independently useful:
 
 ```
 Let's start building from the plan. Implement just [the first piece --
@@ -91,13 +91,13 @@ Constraining scope is a key prompting skill -- it keeps Claude focused and preve
 
 **Try it now -- show Claude the result.** If your project has a UI, open it in the browser, take a screenshot, and paste it into the Claude Code chat. On Windows use `Alt+V` to paste from clipboard, on macOS/Linux use `Ctrl+V`. You can also drag and drop a screenshot file directly into the chat. Tell Claude something like: "Here is what the result looks like -- what do you think?" If your project is backend or CLI-based, run the relevant commands and share the output with Claude.
 
-**STOP -- What you just did:** You went from plan mode to normal mode and gave Claude a focused, scoped instruction. Notice that you told Claude what to build *and* what NOT to build yet. Constraining scope is a key prompting skill -- it keeps Claude focused and prevents runaway changes. You also learned that you can share screenshots or command output with Claude for feedback.
+**STOP -- What you just did:** You went from plan mode to manual mode and gave Claude a focused, scoped instruction. Notice that you told Claude what to build *and* what NOT to build yet. Constraining scope is a key prompting skill -- it keeps Claude focused and prevents runaway changes. You also learned that you can share screenshots or command output with Claude for feedback.
 
 **Quick check before continuing:**
 - [ ] You have a plan that covers the full feature
 - [ ] Claude built the first scoped piece of the feature
 - [ ] You verified the changes work (browser, tests, or manual check)
-- [ ] You are back in normal mode (check the mode indicator)
+- [ ] You are back in manual mode (check the mode indicator)
 
 ### 2.4a Spotting hallucinations
 

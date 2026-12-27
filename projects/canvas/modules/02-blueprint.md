@@ -25,7 +25,7 @@ Dev B enters plan mode first and asks the same question. Claude produces a 6-ste
 
 Same model, same task, same prompt. **The difference is plan mode.** You spend 2 minutes planning to save 3 hours untangling. Use it every time the answer might touch more than one file.
 
-So far, you've been talking to Claude in normal mode -- you say something, Claude does it. Press `Shift+Tab` to switch to plan mode. You will see the mode indicator
+So far, you've been talking to Claude in manual mode -- you say something, Claude does it. Press `Shift+Tab` until the mode indicator shows `plan mode on` (from manual mode that is two presses). You will see the mode indicator
 change. In plan mode, Claude analyzes and plans without making changes. **Instead of writing code, Claude thinks *with* you -- it analyzes, suggests architecture, and asks clarifying questions, but doesn't touch any files.** This is where you design before you build.
 
 Alternatively, type:
@@ -75,7 +75,7 @@ Either default is great for what we are doing. Module 8 (subagents) shows when a
 
 ### 2.4 Exit Plan Mode and Execute
 
-Press `Shift+Tab` to return to normal mode. Now tell Claude to start building -- but scope it down. You do not want all five pages at once. Ask for just the foundation:
+Press `Shift+Tab` until the mode indicator shows manual mode again. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. Now tell Claude to start building -- but scope it down. You do not want all five pages at once. Ask for just the foundation:
 
 ```
 Let's start building from the plan. Create the shared navigation, footer, the home page with its hero section, and the CSS design system. Don't build the other pages yet -- just the home page and shared components.
@@ -85,13 +85,13 @@ Constraining scope is a key prompting skill -- it keeps Claude focused and preve
 
 **Try it now -- show Claude your site.** Open `index.html` in the browser, take a screenshot of the home page, and paste it into the Claude Code chat. On Windows use `Alt+V` to paste from clipboard, on macOS/Linux use `Ctrl+V`. You can also drag and drop a screenshot file directly into the chat. Tell Claude something like: "Here's what the home page looks like -- what do you think?" Claude can see the image and give you feedback on layout, colors, spacing, or anything that looks off. This is one of the most useful tricks for visual work -- showing is faster than describing.
 
-**STOP -- What you just did:** You went from plan mode to normal mode and gave Claude a focused, scoped instruction. Notice that you told Claude what to build *and* what NOT to build yet ("Do NOT build the other pages yet"). Constraining scope is a key prompting skill -- it keeps Claude focused and prevents runaway file creation. You also learned that you can share screenshots with Claude -- paste or drag them right into the chat so Claude can see what you see.
+**STOP -- What you just did:** You went from plan mode to manual mode and gave Claude a focused, scoped instruction. Notice that you told Claude what to build *and* what NOT to build yet ("Do NOT build the other pages yet"). Constraining scope is a key prompting skill -- it keeps Claude focused and prevents runaway file creation. You also learned that you can share screenshots with Claude -- paste or drag them right into the chat so Claude can see what you see.
 
 **Quick check before continuing:**
 - [ ] Your site plan covers all 5 pages (home, about, projects, blog, contact)
 - [ ] Claude created the shared nav, footer, home page, and CSS design system
 - [ ] You opened `index.html` in your browser and it renders correctly
-- [ ] You are back in normal mode (check the mode indicator)
+- [ ] You are back in manual mode (check the mode indicator)
 
 ### 2.4a Spotting hallucinations
 

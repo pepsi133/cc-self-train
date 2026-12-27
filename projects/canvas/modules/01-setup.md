@@ -128,7 +128,7 @@ Try these now:
 
 | Shortcut | What It Does |
 |----------|-------------|
-| `Shift+Tab` | Toggle between normal mode, plan mode, and auto-accept mode (Module 2 uses this) |
+| `Shift+Tab` | Cycle through the permission modes: manual, accept edits, plan, and auto when it is available (Module 2 uses this). The indicator under the input box names the current mode |
 | `Ctrl+C` | Cancel current input or generation |
 | `Ctrl+L` | Clear terminal screen (keeps conversation history) |
 | `Shift+Enter` | Multiline input (or `\` + `Enter` in any terminal) |

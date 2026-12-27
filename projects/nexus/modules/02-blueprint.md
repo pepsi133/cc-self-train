@@ -17,7 +17,7 @@
 
 ### 2.1 Enter Plan Mode
 
-So far, you've been talking to Claude in normal mode -- you say something, Claude does it. Press `Shift+Tab` to switch to plan mode. The indicator in your prompt area changes to show you are in planning mode. **Instead of writing code, Claude thinks *with* you -- it analyzes, suggests architecture, and asks clarifying questions, but doesn't touch any files.**
+So far, you've been talking to Claude in manual mode -- you say something, Claude does it. Press `Shift+Tab` until the mode indicator shows `plan mode on` (from manual mode that is two presses). The indicator in your prompt area changes to show you are in planning mode. **Instead of writing code, Claude thinks *with* you -- it analyzes, suggests architecture, and asks clarifying questions, but doesn't touch any files.**
 
 **Why this actually matters -- a story:**
 
@@ -68,7 +68,7 @@ Either default is great for what we are doing. Module 8 (subagents) shows when a
 
 ### 2.4 Exit Plan Mode and Execute
 
-Press `Shift+Tab` to switch back to Act mode. Now ask Claude to create the project structure you just designed together. Tell it to set up the directory layout, create placeholder files for each module, and write a config file with a couple of example routes.
+Press `Shift+Tab` until the mode indicator shows manual mode again. The cycle passes other modes on the way, for example `auto mode on`. Do not stop there: in manual mode Claude asks before each edit and command, and this course needs that. Now ask Claude to create the project structure you just designed together. Tell it to set up the directory layout, create placeholder files for each module, and write a config file with a couple of example routes.
 
 Try something like:
 

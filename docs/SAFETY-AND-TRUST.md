@@ -102,7 +102,7 @@ The `/start` skill Step 0 teaches the **permission prompt** as a safety feature.
   - Permanent-approve: `git status`, `git diff`, `git log`, `git fetch`, `ls`, `cat`, `grep`, `find`, `jq`, `node --version` style read-only tools.
   - One-time approve: everything else. Reading a file Claude hasn't read before, running tests (may write files), committing, pushing, installing packages.
   - Never approve: `rm -rf`, `git push --force`, `git reset --hard`, `DROP TABLE`, anything with a URL you don't control.
-- **Before approving**, press `Ctrl+E` to have Claude explain the command. "What will this do and what happens if I run it?"
+- **Before approving**, if you do not understand the command, answer **No** and ask Claude to explain it: "What will this do and what happens if I run it?" Claude can request the same command again afterwards. (Older versions had a `Ctrl+E` key for this. It is gone.)
 - **Use `.claude/settings.json`** to deny-list dangerous commands at the project level. Module 7 covers `permissions.deny` and `sandbox.enabled`.
 - **Commit often.** A clean working tree before a risky Claude operation means you can `git reset --hard` (yourself) if something goes wrong.
 - **Separate environments.** Don't let Claude run against production credentials or production databases. Ever.
