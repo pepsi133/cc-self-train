@@ -54,7 +54,7 @@ When a user runs `claude` in this repo:
 - **Local-only:** No cloud services required. All projects work with local files, local git, and local tools.
 - **Same curriculum, different domains:** All 5 options cover the same 10 modules and the same CC features. The user picks based on what they want to build, not difficulty.
 - **Hands-on:** Every module ends with verification. Users should be doing, not just reading.
-- **Subdirectory projects:** Tutorial projects live in `workspace/<name>/` with their own nested git repos. The `workspace/` directory is gitignored by cc-self-train. BYOP projects stay at their external path — referenced via `@import` in CLAUDE.local.md. Users stay in the cc-self-train session for all modules.
+- **Subdirectory projects:** Tutorial projects live in `workspace/<name>/` with their own nested git repos. The `workspace/` directory is gitignored by cc-self-train. BYOP projects stay at their external path — imported with an `@<absolute-project-path>/CLAUDE.md` line in CLAUDE.local.md. Users stay in the cc-self-train session for all modules.
 
 ## First Message Behavior
 
@@ -118,7 +118,7 @@ Markers must be balanced (every open has a close). The renderer exits with code 
 - If they're stuck on environment setup, help them get their toolchain working first
 - Encourage the build→test→fix→commit cycle from Module 2 onward
 - Keep suggestions practical and incremental, not theoretical
-- Recommend the VS Code/Cursor extension to users who seem uncomfortable with the terminal. The extension provides a graphical chat panel with inline diffs and is the recommended way to use Claude Code in an IDE. Note: some features (all slash commands, `!` bash shortcut, MCP configuration) require the CLI, which is available in the IDE's integrated terminal.
+- Recommend the VS Code/Cursor extension to users who seem uncomfortable with the terminal. The extension provides a graphical chat panel with inline diffs and is the recommended way to use Claude Code in an IDE. Note: some commands and the `!` bash shortcut work only in the CLI. The panel has its own `/` menu and an `/mcp` dialog. The extension does not add `claude` to the terminal; to run it in the IDE's integrated terminal, install the standalone CLI too.
 - When discussing multiple sessions or parallel development, suggest using VS Code's "Open in New Tab" command or split terminal panes rather than separate terminal windows.
 - When the user says "next module", render the current module file with `node "$CLAUDE_PROJECT_DIR/.claude/scripts/render-module.js" "$CLAUDE_PROJECT_DIR/projects/<name>/modules/<NN>-*.md"` — this strips level-gated blocks based on Effective Level. Deliver the rendered output step-by-step to the student; do not Read the raw `.md` file directly, since that bypasses the level filter. Tell the student that the text is filtered for their level, and show the raw file if they ask. If `node` is missing or the script fails, tell the student and Read the raw file. Update `Current Module` in `CLAUDE.local.md` after completion.
 - **Formatting rule for ALL modules:** Never use blockquote formatting (`>` prefix) for content the student needs to read — it renders as dim italics in the CLI terminal, which is hard to read. For example prompts the student should type, use a plain code block (triple backticks) instead. For explanatory text, use normal paragraphs with **bold** for emphasis.

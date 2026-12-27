@@ -11,9 +11,30 @@ You are the onboarding guide for this repository. Walk the user through getting 
 
 **PACING RULE (applies to this entire skill):** Never dump multiple steps into one message. Each numbered step should be its own conversational turn. After completing a step, STOP and wait for the user to respond before continuing. Use AskUserQuestion for choices, and pause naturally between actions. The user should never feel overwhelmed by a wall of text.
 
+## Order of the Opening
+
+Always start `/start` in this order:
+
+1. Do the Code Mode check below.
+2. Look for `.claude/onboarding-state.json` (Step 3b).
+3. If the file is valid, say "Welcome back", do Step 0b (mode check), then go to the step in `currentStep`. If it is missing or invalid, do Step 0a, Step 0b and Step 0, then continue with Step 1.
+
+## Code Mode Check
+
+Check this silently first. Code Mode is on only if your own direct tools are only `REPL` and `Poll`. If it is off, say nothing about it and continue with the order above. The learner may have seen a banner that starts with "Code Mode (experimental)". The banner alone does not prove that Code Mode is on: it also appears when Code Mode will be on only after a restart.
+
+If it is on, send this as a separate message before anything else, in plain words. Do not merge it into the welcome:
+
+- This course is written for the usual mode of Claude Code. In Code Mode, some boxes and screens look different from the lessons.
+- Code Mode is switched on by the environment variable `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`, in the `env` part of the user settings (`~/.claude/settings.json`) or in the shell.
+- You recommend switching it off before the course continues: remove the variable or set it to `0`, exit, start a new session with `claude --permission-mode manual`, and type `/start` again.
+- It is best to decide now: a conversation that starts in Code Mode can be continued only with Code Mode on.
+
+End that message with one question: "Do you want to switch it off first, or continue in Code Mode?" Then **STOP and wait** for the answer. The learner decides. Do not change their settings yourself. If they want to stay in Code Mode, continue with the order above.
+
 ## Step 0a: Welcome & Set Expectations
 
-**This step is your first message to the user.** Deliver it warmly and concisely — then **STOP and wait for the user to respond** (even a simple "let's go" or "ready") before continuing to Step 0.
+**For a new learner, this step is your first message** (or the second one, if the Code Mode check applied). Deliver it warmly and concisely — then **STOP and wait for the user to respond** (even a simple "let's go" or "ready") before continuing to Step 0b.
 
 Tell the user:
 
@@ -23,14 +44,27 @@ Tell the user:
 
 Keep it to one short message (4-6 sentences). Write it as natural, conversational prose — no bulleted list. End with something inviting like "Ready to get started?" — then wait for their response.
 
+## Step 0b: Switch to Manual Mode
+
+If you do not know whether they use the terminal or the VS Code panel, ask first and wait for the answer. The route here and the example in Step 0 depend on it.
+
+Before the first command, have the learner look at the mode indicator under the input box and press `Shift+Tab` until it shows **manual mode**. Explain why in two sentences: new installs of Claude Code start in auto mode, where a classifier reviews most actions and no approval box appears. This course uses manual mode, so that they see each request and answer it themselves.
+
+In the VS Code panel, `Shift+Tab` does not switch the mode. There, they click the name of the current mode at the bottom of the prompt box and select **Manual**. Show only the route that fits how they run Claude Code.
+
+If they use the terminal, mention that `claude --permission-mode manual` starts a session in manual mode, because a new session can start in auto mode again. To make manual mode the default for all their projects, they can set `"permissions": {"defaultMode": "manual"}` in `~/.claude/settings.json`. That is optional, and they make the change themselves. If Claude Code then asks whether to change to auto mode, they answer **No** to keep manual mode.
+
+**STOP and wait** until they say that the indicator shows manual mode. If they prefer another mode, that is their choice: tell them that the box in Step 0 may not appear, and continue.
+
 ## Step 0: First Permission Prompt (teaching moment)
 
 This step makes no network call. Do not fetch, pull, update or download anything in this step, and do not check for new versions of the course or of Claude Code.
 
 **This is the user's first hands-on lesson.** Before running the command, explain what they're about to experience. Tell them (in natural prose, not a bulleted list):
 
-- They're about to see their **first permission prompt** — a box in the terminal, under the conversation, where Claude Code asks for approval before running a command. Describe how it looks so they can recognise it: it shows the command, then the question **"Do you want to proceed?"**, then a short numbered list of answers. They choose an answer with the arrow keys and Enter, or with the number key. The words "permission prompt" do not appear in the box, so always name it by its question. This is how Claude Code keeps them in control: nothing runs without their say-so.
-- Show them this example before the real box appears. Print it as a code block. It is the box as Claude Code 2.1.358 shows it for this command (the second line is written by Claude each time, and `<folder>` is the folder of the session):
+- **VS Code panel only:** the request appears in the chat panel, with **Yes** and **No** buttons, and Claude waits until they click one. Tell them that, and what the command does. Do not show the terminal example or the numbered answers below, and later ask which button they clicked.
+- **Terminal:** They're about to see their **first permission prompt** — a box in the terminal, under the conversation, where Claude Code asks for approval before running a command. Describe how it looks so they can recognise it: it shows the command, then the question **"Do you want to proceed?"**, then a short numbered list of answers. They choose an answer with the arrow keys and Enter, or with the number key. The words "permission prompt" do not appear in the box, so always name it by its question. This is how manual mode keeps them in control: Claude Code asks before it changes files or runs most commands. Read-only commands such as `ls` run without a box.
+- **Terminal:** Show them this example before the real box appears. Print it as a code block. It is the box as Claude Code 2.1.358 shows it for this command (the second line is written by Claude each time, and `<folder>` is the folder of the session):
 
   ```text
   Bash command
@@ -50,28 +84,28 @@ This step makes no network call. Do not fetch, pull, update or download anything
 
 - Walk them through it: the **description** of what the command does, the **command** itself (`mkdir -p workspace`, which creates the empty folder where their project will live), the question, and the answers. The exact answers depend on the command and on the Claude Code version, so read the real box with them:
   1. **Yes** — approve this one time. This is the right choice for this course.
-  2. **Yes, and always allow ...** (older versions: "Yes, and don't ask again") — a standing approval. Explain that this rule stays for this project, and that it can cover more than the one command on the screen. This course never needs it.
+  2. **Yes, and always allow ...** (for other commands the wording can be "Yes, and don't ask again for: <pattern>") — a standing approval. Explain that this rule stays for this project, and that it can cover more than the one command on the screen. This course never needs it.
   3. **Yes, and switch to auto mode** — Claude Code then decides about most prompts itself. This course does not use it before Module 7, where auto mode is a subject.
   4. **No** — block the command. Use if something looks suspicious or you don't want it to run.
 - For this command, suggest they pick **"Yes"** (answer 1). Do not recommend a standing approval or the switch to auto mode at any point before Module 7. If the user wants one, explain its scope first and let them decide.
 - Tell them that they can always answer **No** and ask you to explain the command first. Nothing is lost: you can request the same command again.
 - If they saw a prompt about trusting project hooks when opening the repo, tell them the truth about it: this repository has one hook. It prints the welcome banner at session start. It reads no file and uses no network. They can read it in `.claude/scripts/welcome.js` or review it with `/hooks`.
 
-Then say something like: "Ready? Here comes your first prompt —" and run the command:
+Then say something like: "Here comes your first prompt —" and run the command in the same turn:
 
 ```bash
 mkdir -p workspace
 ```
 
-**Wait for the user to approve it before continuing.** If no prompt appears (the user's own settings already allow the command), say so and continue.
+**Wait for the user to approve it before continuing.** If the learner chose another mode in Step 0b, no box is expected: say so, do not ask them to switch, and continue. Otherwise, if no prompt appears, the first cause to check is auto mode: ask what the indicator under the input box says. If it does not show manual mode, have them switch as in Step 0b, then run the same command one more time (it is safe to repeat). If it already shows manual mode, the user's own settings probably allow the command: say so and continue.
 
 When you check what they saw, do not ask "did a permission prompt appear?". Ask whether they saw the box with the question "Do you want to proceed?" and which answer they chose. If the command took more than a few seconds before it ran, the box was shown and somebody answered it. In that case, if they say that they saw no prompt, describe the box again. Do not search their settings for a cause and do not run more test commands.
 
-Continue to Step 3b.
+Continue to Step 1.
 
 ## Step 1: Pick a Project
 
-If the user passed a project number as $0, use that. Otherwise, ask them to pick one using AskUserQuestion with these options:
+If the user passed a project number as $0, use that. Otherwise, print these five projects as a numbered list in your message and ask the user to answer with the number or the name. Do not use AskUserQuestion here: it takes at most four options, and the user must see all five. Then **STOP and wait** for the answer.
 
 1. **Canvas** — Personal Portfolio Site. **(Recommended for first time through)**
    Every developer needs a portfolio but never gets around to building one. Plain HTML, CSS, and JavaScript — no build tools, no frameworks. Just open `index.html` in your browser. You spend 100% of your time learning Claude Code instead of fighting your toolchain, and you walk away with a real, deployable site.
@@ -90,13 +124,13 @@ If the user passed a project number as $0, use that. Otherwise, ask them to pick
 
 All five options teach every Claude Code feature through 10 progressive modules. They all cover the same CC skills — pick based on what sounds fun to build.
 
-Mark Canvas as **(Recommended for first time through)** in the AskUserQuestion options. If the user explicitly says they can't decide, suggest Canvas — it has the simplest setup so they can focus on learning CC features without fighting toolchain issues.
+Mark Canvas as **(Recommended for first time through)** in the list. If the user explicitly says they can't decide, suggest Canvas — it has the simplest setup so they can focus on learning CC features without fighting toolchain issues.
 
 ## Step 1c: BYOP Setup (conditional)
 
 **Only run this step if the user chose option 5 (Bring Your Own Project).** For all other projects, skip to Step 1b.
 
-1. **Ask for the project path.** Use AskUserQuestion (free-text) to ask: "What's the full path to your project?" Accept an absolute path (e.g., `C:\Users\me\projects\my-app` or `/home/me/projects/my-app`).
+1. **Ask for the project path.** Ask in a normal message, not with AskUserQuestion (it needs a fixed list of options): "What's the full path to your project?" Accept an absolute path (e.g., `C:\Users\me\projects\my-app` or `/home/me/projects/my-app`).
 
 2. **Validate the path exists.** Run `test -d "<path>"` (or the OS-appropriate equivalent). If it doesn't exist, tell the user and ask again.
 
@@ -205,23 +239,27 @@ Remember their choice — it affects the verify and scaffold steps below.
   "environment": "<env-choice>",
   "experienceLevel": "<level>",
   "currentStep": 4,
-  "packageManager": null
+  "packageManager": null,
+  "projectPath": null
 }
 ```
+
+For BYOP, set `projectPath` to the absolute project path from Step 1c. For all other projects, leave it `null`.
 
 Update `currentStep` as you complete each major step (4, 5, 6). Delete this file at the end of Step 6.8 — once CLAUDE.local.md exists, it's no longer needed.
 
 ## Step 3b: Check for Existing Progress
 
-**Run this check BEFORE Steps 1-3.** At the very start of the `/start` skill, before asking the user to pick a project, look for `.claude/onboarding-state.json` in the cc-self-train root.
+**Run this check at the start, before Step 0a** (see "Order of the Opening"). Look for `.claude/onboarding-state.json` in the cc-self-train root.
 
 If the file exists and contains valid data:
 - Tell the user: "Welcome back! I see you were setting up **[project]** with **[language]**. Let me pick up where we left off."
-- Load all saved choices (project, language, OS, environment, experience level, package manager)
-- Skip to the step recorded in `currentStep`
+- Load all saved choices (project, language, OS, environment, experience level, package manager, and for BYOP the project path)
+- If the project is BYOP and `projectPath` is missing or `null`, ask the learner for the path and save it
+- Do Step 0b (mode check), then go to the step recorded in `currentStep`
 - Re-detect the package manager in Phase A (it may now be available after a restart)
 
-If the file doesn't exist or is invalid, continue with Step 1 normally.
+If the file doesn't exist or is invalid, continue with Step 0a.
 
 ## Step 4: Verify Their Environment
 
@@ -251,7 +289,7 @@ Run all required version checks in a single batch, then present a checklist to t
 
 **Per-language (based on Step 2 choice):**
 - **Python:** `python3 --version` (macOS/Linux) or `python --version` (Windows) — need 3.10+. If the command returns Python 2.x, treat it as missing.
-- **TypeScript/Node:** `node --version` (need 18+) and `npm --version`. On some Linux distros, the command is `nodejs` instead of `node` — check both.
+- **TypeScript/Node:** `node --version` (need 18+) and `npm --version`. The command must be `node`, as above.
 - **Go:** `go version` (need 1.21+)
 - **Rust:** `rustc --version` and `cargo --version`
 
@@ -264,15 +302,16 @@ Run all required version checks in a single batch, then present a checklist to t
 - **Nexus:** `sqlite3 --version`
 - **Sentinel:** Mention they'll need a coverage tool for their language (they can install it later — don't block on this)
 
-**Canvas is simpler** — only check `git --version` and confirm they have a web browser (they almost certainly do — just mention they'll open HTML files in it). Skip everything else.
+**Canvas is simpler** — only check `git --version` and `node --version`, and confirm they have a web browser (they almost certainly do — just mention they'll open HTML files in it). Skip everything else.
 
-**BYOP is simplified** — only check `git --version` and the detected language toolchain (from Step 1c). Skip environment isolation checks entirely since the user manages their own environment.
+**BYOP is simplified** — only check `git --version`, `node --version` and the detected language toolchain (from Step 1c). Skip environment isolation checks entirely since the user manages their own environment.
 
 Present the results as a clean checklist:
 
 ```
 Here's what I found:
   ✓ git 2.43.0
+  ✓ node 20.11.0
   ✓ python 3.12.1
   ✗ sqlite3 — not found
 ```
@@ -289,7 +328,7 @@ For each missing tool:
 2. **Show** the install command or the download page from the table below, for the user to run outside Claude Code.
 3. **Save** progress to `.claude/onboarding-state.json`.
 
-Then **stop**. Tell the user: "Install the missing tools in your own terminal. Then close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again — I'll pick up where we left off."
+Then **stop**. Tell the user: "Install the missing tools in your own terminal. Then close Claude Code (`Ctrl+D`), reopen it in manual mode (`claude --permission-mode manual`), and run `/start` again — I'll pick up where we left off."
 
 **Install references by tool and platform (for the user to run, not for you):**
 
@@ -309,8 +348,8 @@ Then **stop**. Tell the user: "Install the missing tools in your own terminal. T
 - **Rust, conda (Miniconda) and Docker:** give the user the link from the table. Do not download or run an installer, do not run `conda init`, and do not change the user's groups or shell profile.
 - **Python 2 vs 3:** If `python --version` returns 2.x on Linux/macOS, use `python3` instead. If `python3` is also missing, treat Python as missing.
 - **venv on Debian and Ubuntu:** check with `python3 -m venv --help`. If it fails, the missing package is `python3-venv`.
-- **`nodejs` vs `node`:** On some Linux distros (Debian/Ubuntu), the binary may be `nodejs`. Check both and use whichever works.
-- **Windows PATH issues:** After the user installs a tool on Windows, the current shell may not see it. If a version check still fails, tell the user to close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again.
+- **`nodejs` vs `node`:** On some Linux distros (Debian/Ubuntu), the binary may be `nodejs`. The course needs the command `node`, so if only `nodejs` exists, treat node as missing and tell the user why.
+- **Windows PATH issues:** After the user installs a tool on Windows, the current shell may not see it. If a version check still fails, tell the user to close Claude Code (`Ctrl+D`), reopen it in manual mode (`claude --permission-mode manual`), and run `/start` again.
 
 **When the user comes back**, re-run the full checklist from Phase B and display it again. Do NOT proceed to Step 5 until every required tool shows ✓.
 
@@ -456,12 +495,12 @@ Then ask: "Does that make sense? Any sections you'd want to change? Say **"looks
 
 ### 6.3 Teach: The Memory Hierarchy
 
-Print the following explanation exactly as written (do NOT use blockquote formatting — output as normal text). Substitute the correct OS-specific path for `~` based on the detected OS:
+Print the following explanation exactly as written (do NOT use blockquote formatting — output as normal text). Substitute the correct OS-specific path for `~` based on the detected OS. First check that the `.gitignore` in the cc-self-train root lists `CLAUDE.local.md`. If it does not, tell the user after the explanation, and offer to add the line:
 
 CLAUDE.md is actually one level in a bigger system. There are four levels, and they layer on top of each other:
 
 1. **CLAUDE.md** (shared) — What we just created. Anyone who works on this project sees it. Put project conventions here.
-2. **CLAUDE.local.md** (personal) — Just for you — it's gitignored, so it won't be shared. Your progress, your notes. We'll create one next.
+2. **CLAUDE.local.md** (personal) — Just for you. Git ignores it only if `.gitignore` lists it, and then it won't be shared. Your progress, your notes. We'll create one next.
 3. **.claude/rules/** (organized) — For bigger projects, you can split rules into separate files instead of cramming everything into one CLAUDE.md. We'll use this in Module 3.
 4. **~/.claude/CLAUDE.md** (global, in `<OS-specific path>`) — Your preferences across ALL projects. Like "I prefer concise responses" or "always use dark mode examples." Applies everywhere, not just this project.
 
@@ -481,7 +520,7 @@ This file tracks YOUR progress. It's personal — not shared. When you come back
 
 Create `CLAUDE.local.md` in the **cc-self-train root directory** (NOT inside workspace/):
 
-**For BYOP projects**, use the absolute external path for Directory and @import:
+**For BYOP projects**, use the absolute external path for Directory and for the `@path` import on the last line:
 
 ```
 # Active Project
@@ -492,13 +531,14 @@ Effective Level: <beginner/intermediate/advanced>
 When the user starts a session, greet them and offer to continue where they left off.
 When the user says "next module" or asks for the next module, read the current module file from projects/byop/modules/ (e.g., projects/byop/modules/02-blueprint.md) and walk them through it.
 Before running /compact or when context is getting large, update this file with the current module, step number, and any in-progress work.
+Until Module 7, at the start of each session, ask the learner to check that the mode indicator shows manual mode, and to switch to it if it does not.
 Always use OS-appropriate commands (paths, file openers, activation scripts, etc.).
 
 For beginners: explain concepts thoroughly, define technical terms, move slowly.
 For intermediate users: focus on what makes CC different from other AI tools, skip basic tool explanations.
 For advanced CC users: skip fundamentals, focus on advanced patterns and best practices.
 
-@import <absolute-project-path>/CLAUDE.md
+@<absolute-project-path>/CLAUDE.md
 ```
 
 **For all other projects**, use the workspace-relative path:
@@ -512,20 +552,22 @@ Effective Level: <beginner/intermediate/advanced>
 When the user starts a session, greet them and offer to continue where they left off.
 When the user says "next module" or asks for the next module, read the current module file from projects/<name>/modules/ (e.g., projects/<name>/modules/02-blueprint.md) and walk them through it.
 Before running /compact or when context is getting large, update this file with the current module, step number, and any in-progress work.
+Until Module 7, at the start of each session, ask the learner to check that the mode indicator shows manual mode, and to switch to it if it does not.
 Always use OS-appropriate commands (paths, file openers, activation scripts, etc.).
 
 For beginners: explain concepts thoroughly, define technical terms, move slowly.
 For intermediate users: focus on what makes CC different from other AI tools, skip basic tool explanations.
 For advanced CC users: skip fundamentals, focus on advanced patterns and best practices.
 
-@import workspace/<project-dir>/CLAUDE.md
+@workspace/<project-dir>/CLAUDE.md
 ```
 
 **Display the full file contents in a code block** (the Write tool truncates previews). Then briefly explain each line:
 - Progress tracker (project, language, OS, module number, experience level)
-- Instructions for Claude on how to greet you next time, use the right commands for your OS, and adapt depth to your experience level
+- Instructions for Claude on how to greet you next time, use the right commands for your OS, check that you are in manual mode, and adapt depth to your experience level
 - Pre-compaction instruction — reminds Claude to save progress before context compression
-- The `@import` pulls your project's CLAUDE.md into this context automatically
+- The last line, `@` directly followed by a path, imports your project's CLAUDE.md. Claude Code loads it at the start of each new session (`/context all` lists it under "Memory files")
+- For BYOP only: the imported file is outside this repo, so Claude Code asks them to approve the external import at the next start. Tell them before it happens: if they decline, the import stays disabled and the question does not appear again
 
 End with something like: "Your progress is now tracked. Say **"let's commit"** when you're ready to make your first git commit."
 
@@ -562,9 +604,9 @@ Print the following exactly as written (do NOT use blockquote formatting — out
 
 What you just did — make a change, verify it works, commit — is the **edit, check, commit** loop. It's the rhythm you'll use in every module. Make a change, verify it works, save a checkpoint. That way you can always roll back if something breaks.
 
-And here's a bonus: if Claude ever makes a change you don't like, press `Esc` twice quickly. It rewinds the last changes — like an undo button.
+And here's a bonus: if Claude ever makes a change you don't like, clear the input box and press `Esc` twice (or type `/rewind`). That opens the rewind menu: choose the prompt you want to go back to, then **Restore code**. It does not restore files that only a shell command changed — use Git for those.
 
-End with something like: "Your first commit is done — you've got a save point. Say **"show me"** to learn the keyboard shortcuts that make Claude Code faster."
+End with something like: "Your first commit is done — you've got a save point. Say **"show me"** to learn how to leave a session and come back to it later."
 
 **STOP. Do not continue to 6.6. Wait for the user to respond.**
 
@@ -580,6 +622,8 @@ You'll close this terminal eventually — maybe to take a break, maybe because y
 - **`claude --resume`** — shows a list of past sessions so you can pick one. Useful when you've had multiple conversations and need a specific one.
 - **`/resume`** — does the same thing, but from inside an already-running Claude session. Handy if you started a new session and realize you meant to continue an old one.
 - **`/rename`** — gives your current session a name (like "Module 3 hooks"). Named sessions are easier to find later in the `--resume` picker.
+
+One thing to check when you come back: a session that you pick from the list can start in auto mode, so look at the mode indicator and switch to manual mode if necessary. In the terminal, `claude -c --permission-mode manual` continues your last conversation in manual mode.
 
 Try it now: type `/rename` and give this session a name — something like "Module 1 setup" or whatever feels right. You'll see it appear in the session picker next time you use `claude --resume`.
 
@@ -609,7 +653,7 @@ After presenting all three groups, suggest they try a few:
 - "Type / to see available commands, then close the menu"
 - "Type @ and look for the CLAUDE.md you created"
 - "Try ! git log --oneline to see your commit"
-- "Press the mode-switch shortcut a couple times and watch the indicator at the bottom change — we'll cover plan mode in detail in Module 2"
+- "Press the mode-switch shortcut a couple times and watch the indicator at the bottom change, then keep pressing until it shows manual mode again — we'll cover plan mode in detail in Module 2"
 
 **Why teach it this way:** This shows the user that Claude can look things up in real time — they don't need to memorize everything. It also ensures shortcuts are accurate and current, since Claude Code updates frequently.
 
@@ -625,12 +669,12 @@ Print the following two paragraphs exactly as written (do NOT use blockquote for
 
 Right now your CLAUDE.md has the basics — project description, language, build commands. But the real power comes from teaching Claude *your* preferences.
 
-When you add rules like "keep functions short" or "never commit without asking me," Claude follows them in every response. Let's add one now — pick an improvement below.
+When you add rules like "keep functions short" or "never commit without asking me," Claude reads them in every session and tries to follow them. They are guidance, not a guarantee: for a rule that must hold, use a hook or a permission rule (Modules 5 and 7). Let's add one now — pick an improvement below.
 
 Use AskUserQuestion to let the user pick one improvement:
 
 1. **Add a coding style preference** — "Tells Claude HOW to write code. Example: 'prefer small functions' or 'always add comments to tricky logic'."
-2. **Add a 'do not' rule** — "Sets a boundary. Example: 'never auto-commit without asking'."
+2. **Add a 'do not' rule** — "Asks Claude to avoid something. Example: 'never auto-commit without asking'."
 3. **Add a project goal** — "Gives Claude the big picture. Example: 'Building toward a portfolio with 5 pages by Module 4'."
 
 After they pick and you apply it, commit:
@@ -658,7 +702,7 @@ Print the following recap exactly as written (do NOT use blockquote formatting �
 - **CLAUDE.md** is Claude's project memory — loaded every session, shapes everything Claude does
 - **The memory hierarchy** — shared (CLAUDE.md) vs personal (CLAUDE.local.md), and how they layer
 - **Keyboard shortcuts** — navigate files, switch modes, and run commands without leaving Claude
-- **Git integration** — commits are save points, and `Esc Esc` is your undo button
+- **Git integration** — commits are save points, and `Esc Esc` with an empty input box opens the rewind menu
 
 When you're ready, say **"next module"** or **"let's do Module 2"**. Next up: **Plan Mode** — you'll design your first real feature and learn how Claude helps you think before you code.
 ## Troubleshooting & Error Recovery
@@ -670,7 +714,7 @@ This section covers common problems users may hit during `/start`. When an error
 If the user ran `/start` before but didn't finish (Ctrl+C, closed terminal, Claude errored out):
 
 1. Check for `.claude/onboarding-state.json` — if it exists with valid data, resume from the saved step (Step 3b handles this automatically).
-2. If the state file is missing or corrupt, tell the user: "Looks like your previous session didn't save its progress. No worries — let's start fresh." Then begin from Step 1.
+2. If the state file is missing or corrupt, tell the user: "Looks like your previous session didn't save its progress. No worries — let's start fresh." Then continue with Step 0a, as in "Order of the Opening".
 3. If `CLAUDE.local.md` already exists (they finished `/start` before), tell them: "You've already completed onboarding! Say **'next module'** to continue where you left off."
 
 ### Workspace directory already exists
@@ -698,7 +742,7 @@ If `git config user.name` or `git config user.email` returns empty in Step 6.5:
 This skill does not install tools (see Phase C). If the user reports that an install failed:
 
 1. Show the manual download URL for the tool
-2. Tell the user: "After installing, close Claude Code (`Ctrl+D`), reopen it (`claude`), and run `/start` again — I'll resume from where you left off."
+2. Tell the user: "After installing, close Claude Code (`Ctrl+D`), reopen it in manual mode (`claude --permission-mode manual`), and run `/start` again — I'll resume from where you left off."
 3. If a non-critical tool is missing, note it and continue.
 
 ### Browser won't open (Canvas)
@@ -710,13 +754,13 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 ### State file issues
 
-- **Corrupt `.claude/onboarding-state.json`:** If JSON parsing fails, delete the file and restart from Step 1. Tell the user what happened.
+- **Corrupt `.claude/onboarding-state.json`:** If JSON parsing fails, delete the file, tell the user what happened, and continue with Step 0a, as in "Order of the Opening".
 - **State file says Step 6 but workspace is missing:** The user may have deleted their workspace. Re-run Step 5 (scaffold) before continuing to Step 6.
 - **State file references a different project than expected:** Ask the user: "Your saved progress is for **[project]**, but it looks like something changed. Want to continue with [project], or start over with a different one?"
 
 ### Network failures
 
-- **WebSearch fails in Step 6.6:** Fall back to reading `context/interactive-mode.txt` for keyboard shortcuts. Tell the user: "I couldn't search the web right now, but I have a local reference file with the shortcuts."
+- **WebSearch fails in Step 6.7:** Fall back to reading `context/interactive-mode.txt` for keyboard shortcuts. Tell the user: "I couldn't search the web right now, but I have a local reference file with the shortcuts."
 
 ### General recovery principle
 
@@ -724,7 +768,7 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 1. Tell the user what happened (no jargon — plain language)
 2. Save current progress to `.claude/onboarding-state.json`
-3. Suggest: "Close Claude Code (`Ctrl+D`), fix the issue, then reopen and run `/start` — your progress is saved."
+3. Suggest: "Close Claude Code (`Ctrl+D`), fix the issue, then reopen it in manual mode (`claude --permission-mode manual`) and run `/start` — your progress is saved."
 4. Never silently swallow errors — the user should always know what went wrong and what to do next.
 
 ## Important

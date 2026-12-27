@@ -69,7 +69,7 @@ Phase 1 researches changes and presents a structured update plan. It **stops for
    - Voice mode feature additions (language support, keybindings)
    - Remote Control / IDE integration features that affect workflows
    - Model changes (new defaults, effort level changes, output token limits)
-   - Renamed or deprecated commands (e.g., `/fork` → `/branch`, `/output-style` deprecated)
+   - Renamed or deprecated commands (e.g., `/vim` removed, `claude project purge` → `claude purge`)
    - New bundled skills that ship with CC
    - Sandbox/permission setting additions
    - Breaking changes (even if they seem minor)
@@ -90,7 +90,7 @@ Phase 1 researches changes and presents a structured update plan. It **stops for
    |---|---|---|
    | CLAUDE.md, /init, /memory, memory timestamps | 01 | `claudemd.txt`, `auto-memory.txt` |
    | Keyboard shortcuts, input modes, /color, session naming | 01 | `interactive-mode.txt` |
-   | Plan mode, git integration, /branch (was /fork) | 02 | `common-workflows.txt` |
+   | Plan mode, git integration, /branch | 02 | `common-workflows.txt` |
    | Rules, CLAUDE.local.md, @imports, /compact | 03 | `claudemd.txt` |
    | Skills, SKILL.md, frontmatter fields, bundled skills | 04 | `skillsmd.txt` |
    | Hooks: PostToolUse, Stop, SessionStart, new events | 05 | `hooks.txt`, `configure-hooks.txt` |

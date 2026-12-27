@@ -85,7 +85,7 @@ Anthropic's published policies describe what they do with that data (not used fo
 
 ## 4. Agent destructive operations — Claude can delete your files
 
-**The risk.** Claude can run shell commands. It can `rm -rf`, overwrite uncommitted work, push to `main`, drop database tables, send real emails, charge real credit cards via an MCP server. It can do these things because *you* can do these things, and Claude runs with your permissions. The permission prompt system catches most of this on first use, but "Yes, and don't ask again" disables future prompts.
+**The risk.** Claude can run shell commands. It can `rm -rf`, overwrite uncommitted work, push to `main`, drop database tables, send real emails, charge real credit cards via an MCP server. It can do these things because *you* can do these things, and Claude runs with your permissions. In manual mode the permission prompt catches most of this on first use. New sessions start in auto mode, where a classifier reviews actions instead of you, so check the mode indicator under the input box. In manual mode, "Yes, and don't ask again" disables future prompts.
 
 The `/start` skill Step 0 teaches the **permission prompt** as a safety feature. It is. On this branch the lesson recommends "Yes" (one time) and never a permanent approval. The original course recommended "approve `git fetch` permanently because it's safe", and that lesson is easy to over-generalize. The generalization *a novice learns* is: "if it seems low-risk, permanent-approve it." That generalization is wrong for `git push`, wrong for `rm`, wrong for any write-to-shared-state operation.
 
@@ -98,9 +98,9 @@ The `/start` skill Step 0 teaches the **permission prompt** as a safety feature.
 
 **Mitigation.**
 
-- **The safety posture: one-time approve is the default; permanent-approve is for a specific, small list of truly read-only commands.** Extend the list deliberately, not reflexively.
-  - Permanent-approve: `git status`, `git diff`, `git log`, `git fetch`, `ls`, `cat`, `grep`, `find`, `jq`, `node --version` style read-only tools.
-  - One-time approve: everything else. Reading a file Claude hasn't read before, running tests (may write files), committing, pushing, installing packages.
+- **The safety posture: one-time approve is the default.** Add a permanent approval deliberately, not reflexively.
+  - No approval needed: read-only commands such as `git status`, `git diff`, `git log`, `ls`, `cat`, `grep` and `find`, and file reads, do not ask inside your project. They need no permanent approval. Git commands can ask after a `cd` into another repository, and your project in `workspace/` is its own repository. Approve those one time.
+  - One-time approve: everything else. Using the network (`git fetch`), running tests (may write files), committing, pushing, installing packages.
   - Never approve: `rm -rf`, `git push --force`, `git reset --hard`, `DROP TABLE`, anything with a URL you don't control.
 - **Before approving**, if you do not understand the command, answer **No** and ask Claude to explain it: "What will this do and what happens if I run it?" Claude can request the same command again afterwards. (Older versions had a `Ctrl+E` key for this. It is gone.)
 - **Use `.claude/settings.json`** to deny-list dangerous commands at the project level. Module 7 covers `permissions.deny` and `sandbox.enabled`.

@@ -20,7 +20,7 @@ For each completed module, list the Claude Code features covered with a one-sent
 > **Module 1 — Setup & First Contact**
 > - **CLAUDE.md**: Your project's memory file — loaded every session, shapes all of Claude's suggestions
 > - **Keyboard shortcuts**: Navigate files, switch modes, and run commands without leaving Claude
-> - **Git integration**: Commits as save points, `Esc Esc` as undo
+> - **Git integration**: Commits as save points, `Esc Esc` (empty input box) to open the rewind menu
 
 ### What You Built
 

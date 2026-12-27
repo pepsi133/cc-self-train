@@ -6,7 +6,7 @@
 
 Learn [Claude Code](https://docs.anthropic.com/en/docs/claude-code) by building a real project. Pick from 5 project types, work through 10 hands-on modules, and go from "what is this?" to "I can build anything with this." No prior experience with AI coding tools needed — the curriculum adapts to your level and walks you through one step at a time.
 
-> **First time hearing of Claude Code?** It's a tool that runs in your terminal (the text window where you type commands). You describe in plain English what you want to build, and Claude writes the code, creates files, and runs commands — but only after you approve each one. Think of it as a very skilled coding partner that lives in your terminal. See the [glossary](GLOSSARY.md) for any unfamiliar terms below.
+> **First time hearing of Claude Code?** It's a tool that runs in your terminal (the text window where you type commands). You describe in plain English what you want to build, and Claude writes the code, creates files, and runs commands. In manual mode, which this course uses, it asks before it changes files or runs most commands. New sessions start in auto mode, where a classifier reviews actions instead; `/start` shows you how to switch. Think of it as a very skilled coding partner that lives in your terminal. See the [glossary](GLOSSARY.md) for any unfamiliar terms below.
 
 <details>
 <summary>Under the hood: the research behind this curriculum</summary>
@@ -240,7 +240,7 @@ The `context/` folder contains detailed reference documentation for every CC fea
 | `context/sl-guide.txt` | Real-world CC patterns from daily use and hackathon experience |
 | `context/changelog-cc.txt` | Claude Code changelog (v2.0.0 — v2.1.80) |
 | `context/auto-memory.txt` | Auto-memory system reference |
-| `context/models.txt` | Model tiers (Haiku/Sonnet/Opus), selection guidance, effort levels |
+| `context/models.txt` | Model families, selection guidance, effort levels |
 | `context/ide-integration.txt` | VS Code/Cursor extension, IDE setup, CLI vs extension features |
 
 ## Design Principles
