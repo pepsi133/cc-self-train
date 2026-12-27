@@ -62,6 +62,8 @@ npm view <package>
 
 If that returns 404, the package doesn't exist — ask Claude for the current equivalent and verify again. The commands below use packages confirmed real at the time of writing (`@modelcontextprotocol/server-filesystem` is Anthropic-published; `mcp-sqlite` and `mcp-fetch-server` are community-maintained). Treat community packages with the same scrutiny you'd give any npm dependency. See SAFETY-AND-TRUST.md §2 on hallucinated packages.
 
+**Versions are pinned on this branch.** Each `npx -y` command in this module names an exact version (`package@version`), so that a later release of a package cannot run on your machine without your decision. `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin stops silent updates. It does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry.
+
 ### 6.2 Add a Filesystem MCP Server
 
 For enhanced file operations on your site files:
@@ -69,13 +71,13 @@ For enhanced file operations on your site files:
 On Windows:
 
 ```
-claude mcp add --transport stdio canvas-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio canvas-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 On macOS/Linux:
 
 ```
-claude mcp add --transport stdio canvas-fs -- npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio canvas-fs -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 After adding, check the status:
@@ -103,13 +105,13 @@ for populating your portfolio with real data.
 On Windows:
 
 ```
-claude mcp add --transport stdio canvas-fetch -- cmd /c npx -y mcp-fetch-server
+claude mcp add --transport stdio canvas-fetch -- cmd /c npx -y mcp-fetch-server@2.0.1
 ```
 
 On macOS/Linux:
 
 ```
-claude mcp add --transport stdio canvas-fetch -- npx -y mcp-fetch-server
+claude mcp add --transport stdio canvas-fetch -- npx -y mcp-fetch-server@2.0.1
 ```
 
 Now try it out. Ask Claude to use the Fetch server to pull in real content for your portfolio. For example:
@@ -145,7 +147,7 @@ should see both `canvas-fs` and `canvas-fetch`.
 To share MCP configuration with your team, use the project scope:
 
 ```
-claude mcp add --transport stdio canvas-fs --scope project -- npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio canvas-fs --scope project -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 This creates a `.mcp.json` file at your project root:
@@ -155,7 +157,7 @@ This creates a `.mcp.json` file at your project root:
   "mcpServers": {
     "canvas-fs": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "--root", "."],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", "--root", "."],
       "env": {}
     }
   }
@@ -252,7 +254,7 @@ By default, MCP tools are lazy-loaded through tool-search to keep your context l
   "mcpServers": {
     "fs": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "--root", "."],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", "--root", "."],
       "alwaysLoad": true
     }
   }

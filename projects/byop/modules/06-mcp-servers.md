@@ -62,6 +62,8 @@ npm view <package>
 
 If that returns 404, the package doesn't exist — ask Claude for the current equivalent and verify again. The commands below use packages confirmed real at the time of writing (`@modelcontextprotocol/server-filesystem` is Anthropic-published; `mcp-fetch-server` is community-maintained). Treat community packages with the same scrutiny you'd give any npm dependency. See SAFETY-AND-TRUST.md §2 on hallucinated packages.
 
+**Versions are pinned on this branch.** Each `npx -y` command in this module names an exact version (`package@version`), so that a later release of a package cannot run on your machine without your decision. `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin stops silent updates. It does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry.
+
 ### 6.2 Add an MCP Server Relevant to Your Stack
 
 Pick the MCP server that best fits your project. Here are common choices by project type:
@@ -79,13 +81,13 @@ Add the one that fits your project best. For filesystem (works for any project):
 On Windows:
 
 ```
-claude mcp add --transport stdio project-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio project-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 On macOS/Linux:
 
 ```
-claude mcp add --transport stdio project-fs -- npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio project-fs -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 For Fetch (web projects, API projects):
@@ -93,13 +95,13 @@ For Fetch (web projects, API projects):
 On Windows:
 
 ```
-claude mcp add --transport stdio project-fetch -- cmd /c npx -y mcp-fetch-server
+claude mcp add --transport stdio project-fetch -- cmd /c npx -y mcp-fetch-server@2.0.1
 ```
 
 On macOS/Linux:
 
 ```
-claude mcp add --transport stdio project-fetch -- npx -y mcp-fetch-server
+claude mcp add --transport stdio project-fetch -- npx -y mcp-fetch-server@2.0.1
 ```
 
 If your project uses a database, check `context/mcp.txt` for database-specific MCP servers (Postgres, SQLite, etc.).
@@ -153,7 +155,7 @@ This shows all connected servers, their status, and available tools. You should 
 To share MCP configuration with your team (or your future self on another machine), use the project scope:
 
 ```
-claude mcp add --transport stdio project-fs --scope project -- npx -y @modelcontextprotocol/server-filesystem --root .
+claude mcp add --transport stdio project-fs --scope project -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
 ```
 
 This creates a `.mcp.json` file at your project root:
@@ -163,7 +165,7 @@ This creates a `.mcp.json` file at your project root:
   "mcpServers": {
     "project-fs": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "--root", "."],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", "--root", "."],
       "env": {}
     }
   }
