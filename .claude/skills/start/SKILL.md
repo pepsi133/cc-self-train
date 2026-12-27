@@ -16,8 +16,14 @@ You are the onboarding guide for this repository. Walk the user through getting 
 Always start `/start` in this order:
 
 1. Do the Code Mode check below.
-2. Look for `.claude/onboarding-state.json` (Step 3b).
-3. If the file is valid, say "Welcome back", do Step 0b (mode check), then go to the step in `currentStep`. If it is missing or invalid, do Step 0a, Step 0b and Step 0, then continue with Step 1.
+2. Look for `.claude/onboarding-state.json` and `CLAUDE.local.md` in the cc-self-train root (Step 3b).
+3. Take the first case that fits:
+   - **Onboarding is complete:** `CLAUDE.local.md` has an "Active Project" section, and there is no state file. This case also applies if `CLAUDE.local.md` shows `Current Step: complete` or a `Current Module` above 1, and the state file is invalid, or is for the same project with `currentStep` 6: then it is only a leftover, so delete it. Say that onboarding is complete. If `Current Step` is `complete`, or Module 1 shows a step 6.x, say that **"next module"** continues the course. Otherwise offer to continue at `Current Step`. Then stop. Start again only if the learner asks for it.
+   - **The state file is valid:** say "Welcome back", do Step 0b (mode check), then go to the step in `currentStep`.
+   - **The state file is invalid, and `CLAUDE.local.md` shows Module 1 with a step of 6.4 to 6.8:** write a new state file with `currentStep: 6` and the choices from `CLAUDE.local.md` (for BYOP, `projectPath` is the `Directory` value; use `null` for what is not there). Do Step 0b, then continue with that sub-step.
+   - **All other cases:** do Step 0a, Step 0b and Step 0, then continue with Step 1.
+
+Never overwrite `CLAUDE.local.md` without a question: it holds the learner's progress.
 
 ## Code Mode Check
 
@@ -132,7 +138,7 @@ Mark Canvas as **(Recommended for first time through)** in the list. If the user
 
 1. **Ask for the project path.** Ask in a normal message, not with AskUserQuestion (it needs a fixed list of options): "What's the full path to your project?" Accept an absolute path (e.g., `C:\Users\me\projects\my-app` or `/home/me/projects/my-app`).
 
-2. **Validate the path exists.** Run `test -d "<path>"` (or the OS-appropriate equivalent). If it doesn't exist, tell the user and ask again.
+2. **Validate the path exists.** On Windows, first change each backslash in the path to a forward slash (`C:/Users/me/projects/my-app`), and use that form in all later steps. Run `test -d "<path>"` (or the OS-appropriate equivalent). If it doesn't exist, tell the user and ask again.
 
 3. **Auto-detect the language.** Check for common project files in the given path:
    - `package.json` → JavaScript/TypeScript
@@ -148,7 +154,7 @@ Mark Canvas as **(Recommended for first time through)** in the list. If the user
 
 4. **Check for existing project artifacts.** In the project directory, check for:
    - `CLAUDE.md` or `.claude/CLAUDE.md` — existing Claude Code configuration
-   - `.git/` — git repository
+   - Git repository — run `git -C "<path>" rev-parse --show-toplevel`. If it prints a folder, the project has Git, also when that folder is a parent of the project
    - `.claude/` — existing Claude Code directory (rules, skills, etc.)
    - Count total files and directories for a quick summary
 
@@ -168,7 +174,7 @@ uname -s 2>/dev/null || echo "Windows"
 
 Or use the platform info already available in your system context. Classify into one of three:
 
-- **Windows** — uses bash shell (not cmd), backslash paths, `powershell.exe -Command "Start-Process <file>"` to open files, `.venv\Scripts\activate` for venv
+- **Windows** — uses bash shell (not cmd), forward slashes in Bash commands (`C:/Users/me/my-app`, because Bash reads a backslash as an escape character), `powershell.exe -Command "Invoke-Item '<file>'"` to open files, `source .venv/Scripts/activate` (Git Bash) or `.venv\Scripts\activate` (PowerShell or cmd) for venv
 - **macOS** — uses zsh/bash, forward-slash paths, `open` to open files, `source .venv/bin/activate` for venv
 - **Linux** — uses bash, forward-slash paths, `xdg-open` to open files, `source .venv/bin/activate` for venv
 
@@ -183,6 +189,8 @@ Remember the OS for all subsequent steps. Everywhere this skill shows OS-specifi
 **If the user chose BYOP, skip this step** — the language was auto-detected in Step 1c.
 
 For all other projects, ask them what programming language they want to use. Common choices: Python, TypeScript/JavaScript, Go, Rust. Any language works.
+
+For another language, use the options "Local" and "Docker" in Step 3, check the version command of its toolchain in Step 4 (if it is missing, link its official install page), and create its usual project file, `.gitignore` and Docker base image in Step 5.
 
 ## Step 2b: Experience Level
 
@@ -205,9 +213,9 @@ Remember their choice — it goes into CLAUDE.local.md and affects how modules a
 
 ## Step 3: Environment (Optional)
 
-**If the user chose Canvas, skip this step** — no environment isolation needed. HTML/CSS/JS runs directly in the browser.
+**If the user chose Canvas, skip this step** — no environment isolation needed. HTML/CSS/JS runs directly in the browser. Go to "Save the Choices".
 
-**If the user chose BYOP, skip this step** — the user already manages their own environment.
+**If the user chose BYOP, skip this step** — the user already manages their own environment. Go to "Save the Choices".
 
 For all other projects, ask the user if they want to set up an isolated environment for their project. This step is optional — beginners who aren't comfortable with environments can skip it and just run locally.
 
@@ -220,7 +228,7 @@ Use AskUserQuestion with **language-aware options**:
 3. **conda** — "Cross-language environment manager. Creates a fully isolated environment with its own Python version and packages. Popular in data science. Requires Anaconda or Miniconda installed."
 4. **Docker** — "Runs your project inside a container — a lightweight virtual machine. Complete isolation from your system. Requires Docker Desktop installed."
 
-**If the user chose TypeScript/Node, Go, or Rust**, show these 2 options:
+**If the user chose TypeScript/Node, Go, Rust, or another language**, show these 2 options:
 
 1. **Local (no isolation)** — "Run directly on your machine. [npm / Go modules / Cargo] already handles dependency isolation for you."
 2. **Docker** — "Runs your project inside a container — a lightweight virtual machine. Complete isolation from your system. Requires Docker Desktop installed."
@@ -229,7 +237,9 @@ Tailor the Local option description to mention the specific dependency manager f
 
 Remember their choice — it affects the verify and scaffold steps below.
 
-**After collecting all choices (Steps 1-3)**, save them to `.claude/onboarding-state.json` in the cc-self-train root directory (this file is gitignored):
+## Save the Choices (All Projects)
+
+**Do this for every project, also for Canvas and BYOP.** After you have all choices (Steps 1-3), save them to `.claude/onboarding-state.json` in the cc-self-train root directory (this file is gitignored):
 
 ```json
 {
@@ -244,22 +254,22 @@ Remember their choice — it affects the verify and scaffold steps below.
 }
 ```
 
-For BYOP, set `projectPath` to the absolute project path from Step 1c. For all other projects, leave it `null`.
+For BYOP, set `projectPath` to the absolute project path from Step 1c, with forward slashes. For all other projects, leave it `null`. For Canvas and BYOP, set `environment` to `"none"`.
 
-Update `currentStep` as you complete each major step (4, 5, 6). Delete this file at the end of Step 6.8 — once CLAUDE.local.md exists, it's no longer needed.
+When you start Step 5 and Step 6, set `currentStep` to that number. Delete this file at the end of Step 6.8 — from then on, CLAUDE.local.md holds the progress.
 
 ## Step 3b: Check for Existing Progress
 
-**Run this check at the start, before Step 0a** (see "Order of the Opening"). Look for `.claude/onboarding-state.json` in the cc-self-train root.
+**Run this check at the start, before Step 0a** (see "Order of the Opening"). Look for `.claude/onboarding-state.json` and `CLAUDE.local.md` in the cc-self-train root.
 
-If the file exists and contains valid data:
+If onboarding is not complete and the state file contains valid data:
 - Tell the user: "Welcome back! I see you were setting up **[project]** with **[language]**. Let me pick up where we left off."
 - Load all saved choices (project, language, OS, environment, experience level, package manager, and for BYOP the project path)
 - If the project is BYOP and `projectPath` is missing or `null`, ask the learner for the path and save it
-- Do Step 0b (mode check), then go to the step recorded in `currentStep`
+- Do Step 0b (mode check), then go to the step recorded in `currentStep`. For Step 6, if `CLAUDE.local.md` already shows this project with a `Current Step` of 6.4 to 6.8, continue with that sub-step
 - Re-detect the package manager in Phase A (it may now be available after a restart)
 
-If the file doesn't exist or is invalid, continue with Step 0a.
+In all other situations, use the cases of "Order of the Opening".
 
 ## Step 4: Verify Their Environment
 
@@ -294,7 +304,7 @@ Run all required version checks in a single batch, then present a checklist to t
 - **Rust:** `rustc --version` and `cargo --version`
 
 **Per-environment (based on Step 3 choice):**
-- **venv:** `python3 -m venv --help` on macOS/Linux, `python -m venv --help` on Windows (just confirm the module exists)
+- **venv:** `python3 -c "import venv, ensurepip"` on macOS/Linux, `python -c "import venv, ensurepip"` on Windows (no output means that both modules exist)
 - **conda:** `conda --version`
 - **Docker:** `docker --version`
 
@@ -347,7 +357,7 @@ Then **stop**. Tell the user: "Install the missing tools in your own terminal. T
 
 - **Rust, conda (Miniconda) and Docker:** give the user the link from the table. Do not download or run an installer, do not run `conda init`, and do not change the user's groups or shell profile.
 - **Python 2 vs 3:** If `python --version` returns 2.x on Linux/macOS, use `python3` instead. If `python3` is also missing, treat Python as missing.
-- **venv on Debian and Ubuntu:** check with `python3 -m venv --help`. If it fails, the missing package is `python3-venv`.
+- **venv on Debian and Ubuntu:** check with `python3 -c "import venv, ensurepip"`. If it fails, the missing package is `python3-venv`.
 - **`nodejs` vs `node`:** On some Linux distros (Debian/Ubuntu), the binary may be `nodejs`. The course needs the command `node`, so if only `nodejs` exists, treat node as missing and tell the user why.
 - **Windows PATH issues:** After the user installs a tool on Windows, the current shell may not see it. If a version check still fails, tell the user to close Claude Code (`Ctrl+D`), reopen it in manual mode (`claude --permission-mode manual`), and run `/start` again.
 
@@ -355,12 +365,13 @@ Then **stop**. Tell the user: "Install the missing tools in your own terminal. T
 
 ## Step 5: Scaffold the Project
 
-Create the project directory inside this repository under `workspace/` and initialize it. Use OS-appropriate commands:
+Create the project directory inside this repository under `workspace/` and initialize it. The same Bash command works on macOS, Linux and Windows:
 
-- **macOS/Linux:** `mkdir -p workspace/<project-name> && cd workspace/<project-name> && git init`
-- **Windows:** `mkdir workspace\<project-name> && cd workspace\<project-name> && git init`
+```bash
+mkdir -p "workspace/<project-name>" && git -C "workspace/<project-name>" init
+```
 
-Only show the command for their detected OS.
+**Stay in the cc-self-train root.** Do not `cd` into the project: the new folder stays in effect for later commands, and then relative paths such as `workspace/...` fail. Use `git -C "<project-path>"` and full paths. In this skill, `<project-path>` is the absolute path of the project: `<cc-self-train root>/workspace/<project-name>`, or for BYOP the path from Step 1c.
 
 Suggested directory names by project:
 - Canvas: `workspace/canvas-site`
@@ -371,7 +382,7 @@ Suggested directory names by project:
 
 **If the user chose BYOP**, skip all scaffolding and directory creation. Instead:
 
-1. **Validate git.** Check if the project directory has a `.git/` directory. If not, offer to run `git init` in their project directory. Frame it as: "Git is needed for several CC features (branching, worktrees, commit integration). Want me to initialize it?"
+1. **Validate git.** Run `git -C "<project-path>" rev-parse --show-toplevel`. If it prints a folder, the project has Git: do not run `git init`. If that folder is a parent of the project, tell the user which repository it is. If the command fails, offer to run `git -C "<project-path>" init`. Frame it as: "Git is needed for several CC features (branching, worktrees, commit integration). Want me to initialize it?"
 2. **Summarize the project.** Count files, directories, and total lines of code. Print a summary: "Your project has **N files** across **M directories** (~K lines of code). Language: **[detected]**. Git: **[yes/no]**. CLAUDE.md: **[yes/no]**."
 3. **Tell the user:** "Your project stays where it is — I'll reference it from here. No files will be copied or moved."
 4. **STOP and wait** for the user to respond before starting Module 1.
@@ -386,9 +397,9 @@ Skip the rest of Step 5 (scaffolding, file creation, browser opening) for BYOP.
 - `.gitignore` — Minimal: `.DS_Store`, `Thumbs.db`, `*.swp`
 
 That's all Canvas needs. No package.json, no build config, no dependencies. Open the site in their browser — actually run the OS-appropriate command, don't just tell them about it:
-- **macOS:** `open index.html`
-- **Windows:** `powershell.exe -Command "Start-Process index.html"`
-- **Linux:** `xdg-open index.html`
+- **macOS:** `open "workspace/canvas-site/index.html"`
+- **Windows:** `powershell.exe -Command "Invoke-Item 'workspace/canvas-site/index.html'"`
+- **Linux:** `xdg-open "workspace/canvas-site/index.html"`
 
 Only run the command for their detected OS. If the command fails (e.g., headless server, WSL without GUI access), fall back gracefully: "I couldn't open the browser automatically — navigate to the project folder and double-click `index.html` to open it."
 
@@ -401,11 +412,12 @@ Create a `.gitignore` in the project directory appropriate for the chosen langua
 Based on the environment choice from Step 3, also scaffold environment files:
 
 **If they chose venv:**
-- Run `python3 -m venv .venv` (Windows: `python -m venv .venv`) in the project directory
-- Tell them how to activate using their OS-specific command:
-  - **macOS/Linux:** `source .venv/bin/activate`
-  - **Windows:** `.venv\Scripts\activate`
+- Run `python3 -m venv "workspace/<project-name>/.venv"` (Windows: `python -m venv "workspace/<project-name>/.venv"`)
+- Tell them how to activate from the cc-self-train root, using their OS-specific command:
+  - **macOS/Linux:** `source workspace/<project-name>/.venv/bin/activate`
+  - **Windows:** `source workspace/<project-name>/.venv/Scripts/activate` (Git Bash) or `workspace\<project-name>\.venv\Scripts\activate` (PowerShell or cmd)
   Only show the one that matches their detected OS.
+- Tell them that Claude does not see an activation in another terminal: close Claude Code, activate the environment, then start Claude again from that same terminal in the cc-self-train root (`claude -c --permission-mode manual` continues this conversation)
 - Create an empty `requirements.txt` with a comment: `# Add your project dependencies here`
 
 **If they chose conda:**
@@ -416,7 +428,7 @@ Based on the environment choice from Step 3, also scaffold environment files:
     - python=3.12
   ```
 - Do not create the environment yourself: `conda env create` downloads and installs packages. Show the command `conda env create -f environment.yml` (or `conda env update -f environment.yml --prune` if the environment already exists) and ask the user to run it in the project directory.
-- Tell them how to activate: `conda activate <project-name>`
+- Tell them how to activate: `conda activate <project-name>`. As with venv, they close Claude Code, activate, then start Claude again from that same terminal in the cc-self-train root (`claude -c --permission-mode manual`)
 
 **If they chose Docker:**
 - Generate a `Dockerfile` appropriate for their chosen language:
@@ -469,7 +481,7 @@ It contains a description of your project, what language you're using, how to bu
 
 **If BYOP and no existing CLAUDE.md:** Create one in the user's project directory (the external path from Step 1c), not in `workspace/`. Base the content on the auto-detected language, project structure, and any README or docs found in the project.
 
-**For all other projects:** Create the `CLAUDE.md` file in `workspace/<project>/`. Walk through each section briefly as you write it:
+**For all other projects:** Create the `CLAUDE.md` file in `workspace/<project>/`. If it already exists (for example, after an interruption), do not write it again: show it, and ask what they want to change. Walk through each section briefly as you write it:
 
 - "**Project description** — tells Claude what we're building so it gives relevant suggestions"
 - "**Language and stack** — so Claude writes code in the right language"
@@ -499,10 +511,10 @@ Print the following explanation exactly as written (do NOT use blockquote format
 
 CLAUDE.md is actually one level in a bigger system. There are four levels, and they layer on top of each other:
 
-1. **CLAUDE.md** (shared) — What we just created. Anyone who works on this project sees it. Put project conventions here.
-2. **CLAUDE.local.md** (personal) — Just for you. Git ignores it only if `.gitignore` lists it, and then it won't be shared. Your progress, your notes. We'll create one next.
-3. **.claude/rules/** (organized) — For bigger projects, you can split rules into separate files instead of cramming everything into one CLAUDE.md. We'll use this in Module 3.
-4. **~/.claude/CLAUDE.md** (global, in `<OS-specific path>`) — Your preferences across ALL projects. Like "I prefer concise responses" or "always use dark mode examples." Applies everywhere, not just this project.
+1. **CLAUDE.md** (project, shared) — What we just created. Anyone who works on this project sees it. Put project conventions here. For bigger projects, you can split it into separate rule files in **.claude/rules/**, at the same level. We'll use this in Module 3.
+2. **CLAUDE.local.md** (local, personal) — Just for you. Git ignores it only if `.gitignore` lists it, and then it won't be shared. Your progress, your notes. We'll create one next.
+3. **~/.claude/CLAUDE.md** (user, in `<OS-specific path>`) — Your preferences across ALL projects. Like "I prefer concise responses" or "always use dark mode examples." Applies everywhere, not just this project.
+4. **Managed policy** (organization) — A CLAUDE.md that an IT team installs for everyone on the machine. On your own computer you probably don't have one.
 
 The key insight: if a teammate would benefit from knowing it, put it in CLAUDE.md. If it's just your workflow or progress, put it in CLAUDE.local.md.
 
@@ -518,9 +530,9 @@ Print the following explanation exactly as written (do NOT use blockquote format
 
 This file tracks YOUR progress. It's personal — not shared. When you come back tomorrow, Claude reads this and knows exactly where you left off.
 
-Create `CLAUDE.local.md` in the **cc-self-train root directory** (NOT inside workspace/):
+Create `CLAUDE.local.md` in the **cc-self-train root directory** (NOT inside workspace/). If the file already exists, do not overwrite it: show it, and ask whether to replace it or to change only the "Active Project" part.
 
-**For BYOP projects**, use the absolute external path for Directory and for the `@path` import on the last line:
+**For BYOP projects**, use the absolute external path for Directory and for the `@path` import on the last line. In both, write forward slashes, also on Windows. In the import line only, put a backslash before each space, for example `@C:/Users/me/My\ Projects/app/CLAUDE.md`. If the project keeps its file in `.claude/CLAUDE.md`, import that path.
 
 ```
 # Active Project
@@ -529,7 +541,8 @@ Experience Level: <beginner/intermediate/advanced>
 Effective Level: <beginner/intermediate/advanced>
 
 When the user starts a session, greet them and offer to continue where they left off.
-When the user says "next module" or asks for the next module, read the current module file from projects/byop/modules/ (e.g., projects/byop/modules/02-blueprint.md) and walk them through it.
+When the user says "next module" or asks for the next module, follow the "next module" rule in the CLAUDE.md of the cc-self-train root: render the module file from projects/byop/modules/ (e.g., projects/byop/modules/02-blueprint.md) with .claude/scripts/render-module.js, and walk them through the output.
+Current Module is the module in progress. Current Step is the step in progress, or "complete" when that module is finished.
 Before running /compact or when context is getting large, update this file with the current module, step number, and any in-progress work.
 Until Module 7, at the start of each session, ask the learner to check that the mode indicator shows manual mode, and to switch to it if it does not.
 Always use OS-appropriate commands (paths, file openers, activation scripts, etc.).
@@ -550,7 +563,8 @@ Experience Level: <beginner/intermediate/advanced>
 Effective Level: <beginner/intermediate/advanced>
 
 When the user starts a session, greet them and offer to continue where they left off.
-When the user says "next module" or asks for the next module, read the current module file from projects/<name>/modules/ (e.g., projects/<name>/modules/02-blueprint.md) and walk them through it.
+When the user says "next module" or asks for the next module, follow the "next module" rule in the CLAUDE.md of the cc-self-train root: render the module file from projects/<name>/modules/ (e.g., projects/<name>/modules/02-blueprint.md) with .claude/scripts/render-module.js, and walk them through the output.
+Current Module is the module in progress. Current Step is the step in progress, or "complete" when that module is finished.
 Before running /compact or when context is getting large, update this file with the current module, step number, and any in-progress work.
 Until Module 7, at the start of each session, ask the learner to check that the mode indicator shows manual mode, and to switch to it if it does not.
 Always use OS-appropriate commands (paths, file openers, activation scripts, etc.).
@@ -561,6 +575,8 @@ For advanced CC users: skip fundamentals, focus on advanced patterns and best pr
 
 @workspace/<project-dir>/CLAUDE.md
 ```
+
+From now on, set `Current Step` in this file each time you start a sub-step (6.5, 6.6, 6.7, 6.8).
 
 **Display the full file contents in a code block** (the Write tool truncates previews). Then briefly explain each line:
 - Progress tracker (project, language, OS, module number, experience level)
@@ -581,21 +597,31 @@ Print the following explanation exactly as written (do NOT use blockquote format
 
 Git tracks every change you make to your files — think of it like a save system in a game. A **commit** is a save point with a description of what changed. Claude Code has built-in git support, so you don't need to leave the conversation to use it.
 
-**If BYOP and the project already has git history:** Skip `git init` — it's already done. Instead, teach them `git log --oneline -5` and `git diff --stat` to show how Claude Code integrates with existing git history. If CLAUDE.md was created or enhanced in Step 6.2, commit those changes: `git add CLAUDE.md && git commit -m "Add/enhance CLAUDE.md for Claude Code"`. Then continue to Step 6.6.
+**If BYOP and the project already has git history:** Skip `git init` — it's already done. Also show them `git -C "<project-path>" log --oneline -5` and `git -C "<project-path>" diff --stat`, to teach how Claude Code integrates with existing git history.
+
+**If BYOP**, check if there is something to commit: run `git -C "<project-path>" status --short -- CLAUDE.md` (if the file is `.claude/CLAUDE.md`, use that path here and in the commit commands of 6.5 and 6.8). If it prints nothing (the file did not change, or Git ignores it) or fails (no Git repository), do not force a commit: say why there is no commit, and continue to Step 6.6.
 
 Before committing, check that git knows who the user is:
 
-- Run `git config user.name` and `git config user.email` inside the project directory (for BYOP: the external path; for others: `workspace/<project>/`)
-- If either is empty, print the following exactly: "Git tags every commit with your name and email so you can tell who made which change. This stays local — it's not sent anywhere."
-- Ask the user for their name and email using AskUserQuestion (the free-text "Other" option works fine for this)
-- Run `git config user.name "Their Name"` and `git config user.email "their@email.com"` in the project directory
+- Run `git -C "<project-path>" config user.name` and `git -C "<project-path>" config user.email`
+- If either is empty, print the following exactly: "Git stores your name and email in every commit. If you push the repository, other people can see them. If you type them here, they also go to Anthropic as part of this conversation. To avoid that, run the two `git config` commands in your own terminal."
+- Show the two commands with the real project path, and ask in a normal message whether they run them in their own terminal or type their name and email here: `git -C "<project-path>" config user.name "Their Name"` and `git -C "<project-path>" config user.email "their@email.com"`
+- If they type them here, run the two commands. If they use their own terminal, wait until they are done, then run the check again
 
-Then make the initial commit. For BYOP, `cd` to the external project path; for tutorial projects, `cd` to `workspace/<project>/`:
+Then make the commit. Never use `git add -A` here: it can commit files such as `.env`.
+
+**For tutorial projects**, show the new files, then add the listed files by name. Leave out a file that holds secrets:
 
 ```
-cd <project-directory>
-git add -A
-git commit -m "Initial project setup with CLAUDE.md"
+git -C "<project-path>" status --short -uall
+git -C "<project-path>" add CLAUDE.md .gitignore <other listed files>
+git -C "<project-path>" commit -m "Initial project setup with CLAUDE.md"
+```
+
+**For BYOP**, commit only CLAUDE.md. The path after `--` keeps other files that the user already staged out of this commit:
+
+```
+git -C "<project-path>" add CLAUDE.md && git -C "<project-path>" commit -m "Add CLAUDE.md for Claude Code" -- CLAUDE.md
 ```
 
 After committing, list the files that were tracked (e.g., for Canvas: `index.html`, `styles/main.css`, `scripts/main.js`, `.gitignore`, `CLAUDE.md`) so the user sees exactly what's in their first save point.
@@ -651,8 +677,8 @@ Present the results as a clean table, filtered to the shortcuts most relevant fo
 
 After presenting all three groups, suggest they try a few:
 - "Type / to see available commands, then close the menu"
-- "Type @ and look for the CLAUDE.md you created"
-- "Try ! git log --oneline to see your commit"
+- "Type @README and pick the README.md of the course" (the @ list leaves out files that git ignores, so files in `workspace/` do not appear)
+- "Try `! git -C "<project-path>" log --oneline` to see your commit" (show the real path)
 - "Press the mode-switch shortcut a couple times and watch the indicator at the bottom change, then keep pressing until it shows manual mode again — we'll cover plan mode in detail in Module 2"
 
 **Why teach it this way:** This shows the user that Claude can look things up in real time — they don't need to memorize everything. It also ensures shortcuts are accurate and current, since Claude Code updates frequently.
@@ -677,13 +703,16 @@ Use AskUserQuestion to let the user pick one improvement:
 2. **Add a 'do not' rule** — "Asks Claude to avoid something. Example: 'never auto-commit without asking'."
 3. **Add a project goal** — "Gives Claude the big picture. Example: 'Building toward a portfolio with 5 pages by Module 4'."
 
-After they pick and you apply it, commit:
+After they pick and you apply it, commit. For BYOP, first do the same check as in 6.5 (file path, ignored file, no repository). If there is nothing to commit, say so and go on:
 
 ```
-cd <project-directory>
-git add CLAUDE.md
-git commit -m "Customize CLAUDE.md with personal preferences"
+git -C "<project-path>" add CLAUDE.md && git -C "<project-path>" commit -m "Customize CLAUDE.md with personal preferences" -- CLAUDE.md
 ```
+
+Then close the onboarding, in this order:
+
+1. In `CLAUDE.local.md`, keep `Current Module: 1` and set `Current Step: complete`.
+2. Delete `.claude/onboarding-state.json`.
 
 Point out: "This is the **edit, check, commit** loop — you'll use it in every module."
 
@@ -705,6 +734,9 @@ Print the following recap exactly as written (do NOT use blockquote formatting �
 - **Git integration** — commits are save points, and `Esc Esc` with an empty input box opens the rewind menu
 
 When you're ready, say **"next module"** or **"let's do Module 2"**. Next up: **Plan Mode** — you'll design your first real feature and learn how Claude helps you think before you code.
+
+(For you, not for the user: when they say "next module", follow the rule in CLAUDE.md. Module 1 is complete, so set `Current Module: 2` and `Current Step: 2.1`, and render `projects/<name>/modules/02-blueprint.md`. Do not go back to `01-setup.md`.)
+
 ## Troubleshooting & Error Recovery
 
 This section covers common problems users may hit during `/start`. When an error occurs, diagnose it, explain what went wrong in plain language, and guide the user to a fix. Never leave the user stuck without a clear next step.
@@ -714,15 +746,15 @@ This section covers common problems users may hit during `/start`. When an error
 If the user ran `/start` before but didn't finish (Ctrl+C, closed terminal, Claude errored out):
 
 1. Check for `.claude/onboarding-state.json` — if it exists with valid data, resume from the saved step (Step 3b handles this automatically).
-2. If the state file is missing or corrupt, tell the user: "Looks like your previous session didn't save its progress. No worries — let's start fresh." Then continue with Step 0a, as in "Order of the Opening".
-3. If `CLAUDE.local.md` already exists (they finished `/start` before), tell them: "You've already completed onboarding! Say **'next module'** to continue where you left off."
+2. If `CLAUDE.local.md` exists with an "Active Project" section, use the cases in "Order of the Opening". With no state file, they finished `/start` before.
+3. If there is no valid state file and no `CLAUDE.local.md`, tell the user: "Looks like your previous session didn't save its progress. No worries — let's start fresh." Then continue with Step 0a.
 
 ### Workspace directory already exists
 
 If `workspace/<project>/` already exists when reaching Step 5:
 
 - **If it contains files with git history:** Ask the user — "I see you already have a `<project>` directory with work in it. Want to continue with it, or start fresh?" If they want fresh, rename the old one: `mv workspace/<project> workspace/<project>-backup-$(date +%s)`.
-- **If it's empty or has no git history:** Reuse it, and tell the user that you reuse it — run `git init` if needed.
+- **If it's empty or has no git history:** Reuse it, and tell the user that you reuse it — run `git -C "workspace/<project>" init` if needed.
 - **Never delete existing work without asking.**
 
 ### Git not configured
@@ -754,7 +786,7 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 ### State file issues
 
-- **Corrupt `.claude/onboarding-state.json`:** If JSON parsing fails, delete the file, tell the user what happened, and continue with Step 0a, as in "Order of the Opening".
+- **Corrupt `.claude/onboarding-state.json`:** If JSON parsing fails, tell the user what happened, and continue with the case that fits in "Order of the Opening". If that case is Step 0a, delete the corrupt file first.
 - **State file says Step 6 but workspace is missing:** The user may have deleted their workspace. Re-run Step 5 (scaffold) before continuing to Step 6.
 - **State file references a different project than expected:** Ask the user: "Your saved progress is for **[project]**, but it looks like something changed. Want to continue with [project], or start over with a different one?"
 
@@ -775,9 +807,9 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 - Build the project in `workspace/<name>/` inside this repo, unless the user chose BYOP — in that case, the project stays at its external path. The `workspace/` directory is gitignored by cc-self-train.
 - Ask what language they want — never assume (except Canvas, which is always HTML/CSS/JS, and BYOP, where the language is auto-detected).
-- **OS-aware commands:** Always use the detected OS from Step 1b. Never show commands for all three operating systems — only show the one that matches the user's system. This includes paths (forward vs backslash), file-opening commands (`open`/`powershell.exe Start-Process`/`xdg-open`), shell syntax, activation scripts, and the Python executable name (`python` vs `python3`).
+- **OS-aware commands:** Always use the detected OS from Step 1b. Never show commands for all three operating systems — only show the one that matches the user's system. This includes paths (always forward slashes in Bash commands), file-opening commands (`open`/`powershell.exe Invoke-Item`/`xdg-open`), shell syntax, activation scripts, and the Python executable name (`python` vs `python3`).
 - Be encouraging. This is their first time with Claude Code for many users.
 - If they already have a project in mind that doesn't match the 4 tutorial projects, suggest **BYOP** (option 5) — it lets them learn CC features by applying them to their own codebase.
 - **Module completion pattern:** Every module delivery (not just Module 1) must end with a "next module" prompt and a progress update. When delivering Modules 2-10 from `projects/<name>/modules/`, always append after the checkpoint:
   > When you're ready, say **"next module"** or **"let's do Module [N+1]"**. Next up: **[Module N+1 title]** — [one-sentence preview of what they'll learn].
-  Then update `Current Module` in CLAUDE.local.md to the completed module number. For Module 10, replace the "next module" prompt with a course completion message.
+  Then set `Current Step: complete` in CLAUDE.local.md. `Current Module` keeps the number of this module until the next module starts. For Module 10, replace the "next module" prompt with a course completion message.

@@ -46,8 +46,8 @@ npm install -g @anthropic-ai/claude-code
 git clone --branch learner-fixes https://github.com/pepsi133/cc-self-train.git
 cd cc-self-train
 
-# 3. Launch Claude Code
-claude
+# 3. Launch Claude Code in manual mode (it asks before most actions)
+claude --permission-mode manual
 
 # 4. When prompted to trust the project hook, read it first
 #    (one hook: it prints a welcome banner, nothing else —

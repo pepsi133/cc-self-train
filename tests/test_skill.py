@@ -120,16 +120,16 @@ class TestSkillGitConfig:
 
     def test_git_config_check_exists(self):
         content = _read_skill()
-        assert "git config user.name" in content, \
+        assert 'git -C "<project-path>" config user.name' in content, \
             "SKILL.md must check git config user.name"
-        assert "git config user.email" in content, \
+        assert 'git -C "<project-path>" config user.email' in content, \
             "SKILL.md must check git config user.email"
 
     def test_git_config_before_commit(self):
         """Git config check must appear BEFORE the git commit command."""
         content = _read_skill()
-        config_pos = content.index("git config user.name")
-        commit_pos = content.index('git commit -m "Initial project setup')
+        config_pos = content.index('config user.name')
+        commit_pos = content.index('commit -m "Initial project setup')
         assert config_pos < commit_pos, \
             "Git config check must come before the initial commit"
 
@@ -166,12 +166,12 @@ class TestSkillResumeCapability:
                 f"Onboarding state JSON must include field: {field}"
 
     def test_step_3b_runs_before_step_1(self):
-        """Step 3b instructions must say to run BEFORE Steps 1-3."""
+        """Step 3b must say that it runs at the start, before Step 0a."""
         content = _read_skill()
         step3b_start = content.index("## Step 3b:")
         step3b_section = content[step3b_start:step3b_start + 500]
-        assert "BEFORE" in step3b_section, \
-            "Step 3b must specify it runs BEFORE Steps 1-3"
+        assert "at the start, before Step 0a" in step3b_section, \
+            "Step 3b must specify it runs at the start, before Step 0a"
 
 
 class TestSkillModuleCompletionPattern:

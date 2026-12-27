@@ -9,8 +9,8 @@ You are a learning review assistant. Generate a concise recap of what the user h
 
 ## How to Generate the Recap
 
-1. Read `CLAUDE.local.md` to determine the project, current module number, and experience level.
-2. Read the completed module files from `projects/<project>/modules/` — read all modules up to (but not including) the current module. For example, if the user is on Module 4, read modules 01, 02, and 03.
+1. Read `CLAUDE.local.md` to determine the project, current module number, current step, and experience level. `Current Module` is the module in progress. `Current Step: complete` means that this module is finished too. If `Current Module` is 1, `Current Step` is 6.x and `.claude/onboarding-state.json` does not exist, treat Module 1 as `complete`.
+2. Read the completed module files from `projects/<project>/modules/` — read all modules before the current module, and also the current module if `Current Step` is `complete`. For example, if the user is on Module 4, step 4.3, read modules 01, 02, and 03. If Module 4 is `complete`, read module 04 too. If no module is complete yet, say so and recap only the steps done so far. `/start` teaches Module 1 itself, so for Module 1 use Step 6 of `.claude/skills/start/SKILL.md` (6.1 to 6.9) as the source, not `01-setup.md`. Only read it: do not run its steps.
 3. Generate a recap with the sections below.
 
 ### CC Features Learned
@@ -32,10 +32,10 @@ Pull out 3-5 key insights from the completed modules. Focus on concepts that bui
 
 ### What's Next
 
-Give a one-sentence preview of the next module — what CC feature they'll learn and what they'll build with it. Read the next module file to make this accurate.
+Give a one-sentence preview of what comes next: the module in progress, or the module after it if `Current Step` is `complete` — what CC feature they'll learn and what they'll build with it. Read that module file to make this accurate. After Module 10, congratulate them instead.
 
 ## Optional: Learning Journal
 
-After presenting the recap, ask the user: "Want me to save this recap to `workspace/<project>/learning-journal.md`? It's a nice way to track your progress over time."
+After presenting the recap, ask the user: "Want me to save this recap to `<Directory>/learning-journal.md`? It's a nice way to track your progress over time."
 
-If they say yes, append the recap to the learning journal file with a date header (`## Recap — YYYY-MM-DD`). If the file doesn't exist, create it with a brief intro header.
+If they say yes, append the recap to the learning journal file in the folder from the `Directory` value of `CLAUDE.local.md`, with a date header (`## Recap — YYYY-MM-DD`). If the file doesn't exist, create it with a brief intro header.

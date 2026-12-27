@@ -10,7 +10,7 @@ const message = `
   and pick up every Claude Code feature
   along the way — no lectures, just doing.
 
-  4 projects. Your language. Let's go.
+  5 options. Your language. Let's go.
 
   Type /start and I'll walk you through it.
 

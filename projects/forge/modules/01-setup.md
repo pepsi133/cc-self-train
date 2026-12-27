@@ -267,7 +267,7 @@ Claude Code evolves between releases. Here's what's changed recently that's wort
 
 - **Effort levels:** Current models have five levels: `low`, `medium`, `high`, `xhigh` and `max`. You'll see the slider when you try `/effort` in Module 4.
 - **Auto mode:** A permission mode in which a classifier, not you, reviews most actions before they run. New sessions start in it unless you change that. This course uses manual mode until Module 7. (It is not an effort setting.)
-- **Keyboard polish (v2.1.111, v2.1.113):** `Ctrl+U` clears the current input line (`Ctrl+Y` restores it). `Ctrl+A` / `Ctrl+E` jump to start/end of the line. On **Windows**, `Ctrl+Backspace` now deletes the previous word.
+- **Keyboard polish (v2.1.111, v2.1.113):** `Ctrl+U` deletes from the cursor to the start of the line (`Ctrl+Y` pastes the deleted text). `Ctrl+A` / `Ctrl+E` jump to start/end of the line. On **Windows**, `Ctrl+Backspace` now deletes the previous word.
 - **Theme auto-match (v2.1.111):** `/theme` has a new "Auto (match terminal)" option that follows your terminal's light/dark setting.
 - **PowerShell tool (Windows):** On Windows with Git Bash, Claude has a PowerShell tool beside the Bash tool. It is on by default for claude.ai and Console accounts. Set `CLAUDE_CODE_USE_POWERSHELL_TOOL=0` to turn it off. This curriculum assumes Git Bash.
 - **`/ultrareview` (v2.1.111):** A cloud-based multi-agent code review command. Module 10 walks through it.
@@ -276,21 +276,21 @@ If something in a later module doesn't match what you see, check `/help` — new
 
 > **STOP** — Try `Ctrl+A` then `Ctrl+E` in your session. Small thing, but muscle memory here saves keystrokes in every future module.
 
-### 1.11 Session craft updates (v2.1.115 – v2.1.119)
+### 1.11 Session craft updates (v2.1.116 – v2.1.119)
 
 Claude Code ships small session-interaction improvements between releases. Here's a digest of what's landed since v2.1.114 — skim it once, then move on. You'll hit most of these naturally in later modules.
 
-**Usage dashboard unified.** `/cost` and `/stats` are merged into `/usage` (v2.1.115). Old commands still work as aliases. `/usage` now shows plan limits, token cost, 5-hour + weekly usage, session history, and model preferences in one place.
+**Usage dashboard unified.** `/cost` and `/stats` are merged into `/usage` (v2.1.118). Old commands still work as aliases. `/usage` now shows plan limits, token cost, 5-hour + weekly usage, session history, and model preferences in one place.
 
-**Vim visual modes.** If you use vim input mode, `v` enters character-wise visual mode and `V` enters line-wise visual mode (v2.1.115). Esc in INSERT no longer pulls queued messages back into the buffer (v2.1.119).
+**Vim visual modes.** If you use vim input mode, `v` enters character-wise visual mode and `V` enters line-wise visual mode (v2.1.118). Esc in INSERT no longer pulls queued messages back into the buffer (v2.1.119).
 
-**Theme customization.** `/theme` creates and switches named custom themes; plugins can ship themes via a `themes/` directory (v2.1.115). `/color` syncs the per-session accent color to claude.ai/code.
+**Theme customization.** `/theme` creates and switches named custom themes; plugins can ship themes via a `themes/` directory (v2.1.118). `/color` syncs the per-session accent color to claude.ai/code when Remote Control is connected.
 
 **Model selection persists.** `/model` remembers your choice across restarts (v2.1.117). Set `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` or `ANTHROPIC_DEFAULT_HAIKU_MODEL` to a model ID to pin the version that the alias uses. Each model has its own default effort level; run `/effort` to see yours. The startup header flags when your active model was selected by project or managed settings.
 
 **`/config` persists.** As of v2.1.119, `/config` changes (theme, editor mode, verbose output) write to `~/.claude/settings.json` instead of reverting on restart.
 
-**Session resume smarter.** `--continue` and `--resume` now find sessions registered via `/add-dir` (v2.1.115). `/resume` offers a summarized restore for stale, large sessions (v2.1.117), and runs up to 67% faster on large sessions (v2.1.116).
+**Session resume smarter.** `--continue` and `--resume` now find sessions that added the current directory via `/add-dir` (v2.1.118). `/resume` offers a summarized restore for stale, large sessions (v2.1.117), and runs up to 67% faster on large sessions (v2.1.116).
 
 **Two new env vars.**
 - `CLAUDE_CODE_HIDE_CWD=1` hides the working directory in the startup logo — useful when screen-sharing or pairing over a call.

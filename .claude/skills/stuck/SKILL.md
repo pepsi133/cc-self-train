@@ -12,15 +12,19 @@ You are helping a learner who is stuck on the current curriculum step. Your job 
 
 1. **Read `CLAUDE.local.md` from the cc-self-train root.** Extract:
    - `Project` (e.g., Canvas, Forge, Nexus, Sentinel, BYOP)
-   - `Current Module` (e.g., `3`)
-   - `Current Step` (e.g., `3.4` — if present, treat as the sub-step they're stuck on; otherwise treat the whole module as in-scope)
+   - `Current Module` (e.g., `3`): the module in progress
+   - `Current Step` (e.g., `3.4`): the step in progress, so treat it as the step they're stuck on. `complete` means that they finished this module. If the field is missing, treat the whole module as in-scope
    - `Experience Level` or `Effective Level` (use Effective if present, else Experience; default to `beginner`)
+
+   If `Current Module` is 1, `Current Step` is 6.x and `.claude/onboarding-state.json` does not exist, treat Module 1 as `complete`.
 
    If `CLAUDE.local.md` doesn't exist, say: "I don't see an active project yet. Run `/start` first and I can help you from there."
 
 2. **Locate the module file** at `projects/<project_slug>/modules/NN-<slug>.md` where the project slug is lowercased from `Project` (e.g., `Canvas` → `canvas`) and `NN` is the zero-padded Current Module number.
 
-3. **Find the step section.** If `Current Step` is `N.M`, scan for the `### N.M` heading and capture everything up to the next `### ` heading. If no Current Step is set, pick the heading that looks most relevant to what the learner just asked, or ask them which step they're stuck on.
+   **Exception:** `/start` teaches Module 1. For `Current Module: 1` with a `Current Step` of 6.x or `complete`, do not use `01-setup.md`. Read `.claude/skills/start/SKILL.md` and use its `### 6.x` sections. Only re-explain the section: do not run its commands and do not continue the onboarding.
+
+3. **Find the step section.** If `Current Step` is `N.M`, scan for the `### N.M` heading and capture everything up to the next `### ` heading. If Current Step is `complete` or not set, or the file has no such heading, pick the heading that looks most relevant to what the learner just asked, or ask them which step they're stuck on.
 
 4. **Re-explain at a deeper, slower tier than their Experience Level.** Use this mapping:
 
