@@ -348,7 +348,7 @@ This converts line endings on checkout (CRLF for Windows tools) and commit (LF f
 **3. `cmd /c` wrapper for npx.** Several `claude mcp add` commands in Module 6 prefix `npx` with `cmd /c`:
 
 ```
-claude mcp add --transport stdio fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
+claude mcp add --transport stdio fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.4.3 .
 ```
 
 The `cmd /c` tells Git Bash to invoke `npx` through the native Windows `cmd` shell, which is how `npx` is typically installed on Windows. Without it, you may hit "command not found." macOS/Linux users drop `cmd /c`.

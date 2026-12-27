@@ -66,7 +66,7 @@ npm view <package>
 
 If that returns 404, the package doesn't exist — ask Claude for the current equivalent and verify again. The commands below use packages confirmed real at the time of writing (`@modelcontextprotocol/server-filesystem` is Anthropic-published; `mcp-sqlite` is community-maintained). Treat community packages with the same scrutiny you'd give any npm dependency. See SAFETY-AND-TRUST.md §2 on hallucinated packages.
 
-**Versions are pinned on this branch.** Each `npx -y` command in this module names an exact version (`package@version`), so that a later release of a package cannot run on your machine without your decision. `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin stops silent updates. It does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry.
+**Versions are pinned on this branch.** Each `npx -y` and `uvx` command in this module names an exact version (`package@version`). `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin fixes the version of the named package only. Its dependencies are not pinned, and install scripts can run. The pin does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry. The commands in `context/mcp.txt` and `context/sl-guide.txt` have no version: add one before you run such a command.
 
 ### 6.2 Add a SQLite MCP Server
 
@@ -77,25 +77,25 @@ If that returns 404, the package doesn't exist — ask Claude for the current eq
 You will use SQLite to store analysis results, coverage history, and trend data. Add the SQLite MCP server:
 
 ```
-claude mcp add --transport stdio sentinel-db -- npx -y mcp-sqlite@1.0.9 --db-path ./sentinel.db
+claude mcp add --transport stdio sentinel-db -- npx -y mcp-sqlite@1.0.9 ./sentinel.db
 ```
 
 On Windows, you may need:
 
 ```
-claude mcp add --transport stdio sentinel-db -- cmd /c npx -y mcp-sqlite@1.0.9 --db-path ./sentinel.db
+claude mcp add --transport stdio sentinel-db -- cmd /c npx -y mcp-sqlite@1.0.9 ./sentinel.db
 ```
 
 ### 6.3 Add a Filesystem MCP Server
 
 ```
-claude mcp add --transport stdio sentinel-fs -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 ./
+claude mcp add --transport stdio sentinel-fs -- npx -y @modelcontextprotocol/server-filesystem@2.4.3 ./
 ```
 
 On Windows:
 
 ```
-claude mcp add --transport stdio sentinel-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.6.0 ./
+claude mcp add --transport stdio sentinel-fs -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.4.3 ./
 ```
 
 **STOP -- What you just did:** You added two MCP servers using `claude mcp add`. Each server runs as a separate process that Claude communicates with through the Model Context Protocol. The SQLite server gives Claude direct database access, and the filesystem server gives it structured file operations. Notice that `claude mcp add` registered these servers locally -- they are stored in your user config, not in the project yet. You will fix that in Step 6.
@@ -250,7 +250,7 @@ By default, MCP tools are lazy-loaded through tool-search to keep your context l
   "mcpServers": {
     "sqlite": {
       "command": "uvx",
-      "args": ["mcp-server-sqlite==2025.4.25", "--db-path", "sentinel.db"],
+      "args": ["mcp-server-sqlite@2025.4.25", "--db-path", "sentinel.db"],
       "alwaysLoad": true
     }
   }

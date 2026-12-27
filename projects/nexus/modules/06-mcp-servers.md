@@ -60,7 +60,7 @@ npm view <package>
 
 If that returns 404, the package doesn't exist — ask Claude for the current equivalent and verify again. The commands below use packages confirmed real at the time of writing (`@modelcontextprotocol/server-filesystem` is Anthropic-published; `mcp-sqlite` is community-maintained). Treat community packages with the same scrutiny you'd give any npm dependency. See SAFETY-AND-TRUST.md §2 on hallucinated packages.
 
-**Versions are pinned on this branch.** Each `npx -y` command in this module names an exact version (`package@version`), so that a later release of a package cannot run on your machine without your decision. `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin stops silent updates. It does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry.
+**Versions are pinned on this branch.** Each `npx -y` and `uvx` command in this module names an exact version (`package@version`). `npx -y` downloads the package from the npm registry and runs it with your user rights, and it asks no question. The pin fixes the version of the named package only. Its dependencies are not pinned, and install scripts can run. The pin does not mean that somebody reviewed the code of that version. `mcp-sqlite` and `mcp-fetch-server` are community packages. Read the package page (`npm view <package>`) before you run a command, and skip the step if you are not sure. If you let Claude write `.mcp.json`, make sure that it keeps the version in each entry. The commands in `context/mcp.txt` and `context/sl-guide.txt` have no version: add one before you run such a command.
 
 ### 6.2 Add the SQLite MCP Server
 
@@ -68,10 +68,10 @@ Connect an MCP server so Claude can directly inspect and manage the cache databa
 
 ```
 # macOS / Linux
-claude mcp add --transport stdio sqlite -- npx -y mcp-sqlite@1.0.9 --db-path ./cache.db
+claude mcp add --transport stdio sqlite -- npx -y mcp-sqlite@1.0.9 ./cache.db
 
 # Windows (requires cmd /c wrapper)
-claude mcp add --transport stdio sqlite -- cmd /c npx -y mcp-sqlite@1.0.9 --db-path ./cache.db
+claude mcp add --transport stdio sqlite -- cmd /c npx -y mcp-sqlite@1.0.9 ./cache.db
 ```
 
 If a SQLite MCP server is not available, ask Claude: `Help me set up an MCP server for a SQLite database at ./cache.db for my platform.`
@@ -80,10 +80,10 @@ If a SQLite MCP server is not available, ask Claude: `Help me set up an MCP serv
 
 ```
 # macOS / Linux
-claude mcp add --transport stdio filesystem -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
+claude mcp add --transport stdio filesystem -- npx -y @modelcontextprotocol/server-filesystem@2.4.3 .
 
 # Windows
-claude mcp add --transport stdio filesystem -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.6.0 --root .
+claude mcp add --transport stdio filesystem -- cmd /c npx -y @modelcontextprotocol/server-filesystem@2.4.3 .
 ```
 
 **STOP -- What you just did:** You connected two MCP servers that give Claude new capabilities: direct SQLite database access and filesystem operations. The `claude mcp add` command registered them, and now Claude can use their tools alongside its built-in tools. Think of MCP servers as "plugins for Claude's toolbox" -- each one adds new abilities.
@@ -112,14 +112,14 @@ For team sharing, create a project-scoped `.mcp.json` at the project root:
   "mcpServers": {
     "sqlite": {
       "command": "npx",
-      "args": ["-y", "mcp-sqlite@1.0.9", "--db-path", "./cache.db"],
+      "args": ["-y", "mcp-sqlite@1.0.9", "./cache.db"],
       "env": {}
     }
   }
 }
 ```
 
-Or use: `claude mcp add --scope project sqlite-cache -- npx -y mcp-sqlite@1.0.9 --db-path ./cache.db`
+Or use: `claude mcp add --scope project sqlite-cache -- npx -y mcp-sqlite@1.0.9 ./cache.db`
 
 **`.mcp.json` is shipped with your repo.**
 
@@ -231,7 +231,7 @@ By default, MCP tools are lazy-loaded through tool-search to keep your context l
   "mcpServers": {
     "sqlite": {
       "command": "uvx",
-      "args": ["mcp-server-sqlite==2025.4.25", "--db-path", "cache.db"],
+      "args": ["mcp-server-sqlite@2025.4.25", "--db-path", "cache.db"],
       "alwaysLoad": true
     }
   }
