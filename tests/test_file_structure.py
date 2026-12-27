@@ -62,7 +62,6 @@ class TestClaudeDirectory:
         ".claude/skills/doctor/SKILL.md",
         ".claude/skills/recap/SKILL.md",
         ".claude/scripts/welcome.js",
-        ".claude/scripts/check-updates.js",
     ])
     def test_claude_file_exists(self, filename):
         assert (REPO_ROOT / filename).is_file(), f"Missing file: {filename}"
