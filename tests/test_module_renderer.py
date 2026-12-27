@@ -63,7 +63,7 @@ SAMPLE = """
     Middle baseline paragraph.
 
     <!-- advanced-only -->
-    See `context/hooks.txt` for the full event table.
+    See the hooks reference for the full event table.
     <!-- /advanced-only -->
 
     End paragraph.

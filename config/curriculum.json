@@ -1,4 +1,5 @@
 {
+  "claudeCodeVersion": "2.1.358",
   "total_modules": 10,
   "modules": [
     {"n": 1, "slug": "setup", "estimated_time": "~30-45 min"},

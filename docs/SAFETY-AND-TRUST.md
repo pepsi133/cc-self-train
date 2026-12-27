@@ -163,7 +163,7 @@ The curriculum's Gradual Release schedule (Guide → Collaborator → Peer → L
 ## Further reading
 
 - Anthropic's own Claude Code safety docs: `code.claude.com/docs/` (check permissions, sandbox, managed policy)
-- `context/hooks.txt` in this repo — full hook event reference
+- [Hooks reference](https://code.claude.com/docs/en/hooks) — full hook event reference
 - Module 7 — Guard Rails — the curriculum's most complete security mechanics treatment
 - `docs/ADAPTIVE-SYSTEM-AUDIT.md` — history: how the adaptive system of the original course worked (removed on this branch)
 

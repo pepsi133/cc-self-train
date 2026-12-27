@@ -31,7 +31,6 @@ class TestDirectoryStructure:
         ".claude/skills",
         ".claude/skills/start",
         ".claude/scripts",
-        "context",
         "projects",
     ])
     def test_directory_exists(self, dirname):
@@ -59,8 +58,9 @@ class TestClaudeDirectory:
     @pytest.mark.parametrize("filename", [
         ".claude/settings.json",
         ".claude/skills/start/SKILL.md",
-        ".claude/skills/doctor/SKILL.md",
-        ".claude/skills/recap/SKILL.md",
+        ".claude/skills/course-doctor/SKILL.md",
+        ".claude/skills/course-recap/SKILL.md",
+        ".claude/skills/course-security-review/SKILL.md",
         ".claude/scripts/welcome.js",
     ])
     def test_claude_file_exists(self, filename):

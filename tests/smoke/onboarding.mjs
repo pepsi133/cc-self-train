@@ -89,7 +89,7 @@ When a step says "open in browser" or "start index.html", skip it — no browser
 Follow all pacing rules exactly as written — deliver one sub-step per message and stop between them.
 
 CRITICAL PATH RULE: The repo root for this session is "${WORKTREE_DIR.replace(/\\/g, "/")}".
-All paths in the instructions (workspace/, projects/, context/, CLAUDE.local.md, etc.) are relative to THIS directory.
+All paths in the instructions (workspace/, projects/, CLAUDE.local.md, etc.) are relative to THIS directory.
 Use this directory for ALL file operations — do NOT resolve or use any other repo root path.
 
 Here are the onboarding instructions to execute:
@@ -346,7 +346,6 @@ if (failed > 0) {
         if (
           name === ".git" ||
           name === "node_modules" ||
-          name === "context" ||
           name === "projects"
         )
           continue;

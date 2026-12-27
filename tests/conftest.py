@@ -33,34 +33,6 @@ MODULE_TITLES = {
     "10": "Parallel",
 }
 
-# All context files that should exist (single source of truth)
-CONTEXT_FILES = [
-    "anthropic-basics.txt",
-    "changelog-cc.txt",
-    "claudemd.txt",
-    "skillsmd.txt",
-    "hooks.txt",
-    "configure-hooks.txt",
-    "subagents.txt",
-    "agent-teams.txt",
-    "plugins.txt",
-    "tasks.txt",
-    "mcp.txt",
-    "skills-plus-mcp.txt",
-    "interactive-mode.txt",
-    "common-workflows.txt",
-    "when-to-use-features.txt",
-    "boris-workflow.txt",
-    "sl-guide.txt",
-    "auto-memory.txt",
-    "ide-integration.txt",
-    "models.txt",
-    "prompt.txt",
-    "security.txt",
-    "The-Complete-Guide-to-Building-Skill-for-Claude.pdf",
-]
-
-
 @pytest.fixture
 def repo_root():
     return REPO_ROOT

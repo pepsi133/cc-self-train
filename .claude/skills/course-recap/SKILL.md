@@ -1,5 +1,5 @@
 ---
-name: recap
+name: course-recap
 description: Reviews what you've learned — summarizes CC features, concepts, and what you built in completed modules.
 ---
 

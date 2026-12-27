@@ -1,19 +1,13 @@
 """Tests for cross-references between files — ensures nothing points to missing content."""
 
 import re
+import subprocess
 import pytest
-from conftest import REPO_ROOT, PROJECTS, CONTEXT_FILES
+from conftest import REPO_ROOT, PROJECTS
 
 
 class TestClaudeMdReferences:
     """CLAUDE.md references must resolve to real files."""
-
-    def test_context_files_listed_in_claudemd_exist(self):
-        """Every context file mentioned in CLAUDE.md must exist."""
-        for filename in CONTEXT_FILES:
-            path = REPO_ROOT / "context" / filename
-            assert path.is_file(), \
-                f"CLAUDE.md references context/{filename} but it doesn't exist"
 
     def test_project_paths_in_claudemd(self):
         """CLAUDE.md must reference all 5 options."""
@@ -23,15 +17,33 @@ class TestClaudeMdReferences:
                 f"CLAUDE.md must reference project: {project}"
 
 
-class TestSkillReferencesToContextFiles:
-    """SKILL.md references to context/ must resolve."""
+class TestNoContextFolder:
+    """The course points to the official documentation, not to local copies."""
 
-    def test_interactive_mode_reference(self):
-        """SKILL.md references interactive-mode.txt (for keyboard shortcuts)."""
-        path = REPO_ROOT / "context" / "interactive-mode.txt"
-        assert path.is_file(), "context/interactive-mode.txt must exist"
-        content = path.read_text(encoding="utf-8")
-        assert len(content) > 100, "interactive-mode.txt seems too short"
+    def test_context_folder_is_absent(self):
+        assert not (REPO_ROOT / "context").exists()
+
+    def test_no_markdown_file_points_to_context_folder(self):
+        """No tracked Markdown file except CHANGELOG.md may point to context/."""
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--", "*.md"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+            encoding="utf-8", timeout=30,
+        )
+        if result.returncode != 0:
+            pytest.skip("not a git repository")
+        names = [n for n in result.stdout.split("\0") if n]
+        assert names, "git ls-files returned no Markdown file"
+        found = []
+        for name in names:
+            path = REPO_ROOT / name
+            if name == "CHANGELOG.md" or not path.is_file():
+                continue
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines, 1):
+                if re.search(r"(?<![\w-])context/", line):
+                    found.append(f"{name}:{number}")
+        assert not found, f"Files point to the removed context/ folder: {found}"
 
 
 class TestModuleCrossLinks:
@@ -44,45 +56,6 @@ class TestModuleCrossLinks:
         content = path.read_text(encoding="utf-8")
         assert "02-blueprint" in content or "Module 2" in content, \
             f"{project}/01-setup.md must reference Module 2"
-
-
-class TestContextFileIntegrity:
-    """Context files must not be empty and should contain expected content."""
-
-    @pytest.mark.parametrize("filename", CONTEXT_FILES)
-    def test_context_file_not_empty(self, filename):
-        path = REPO_ROOT / "context" / filename
-        if path.is_file():
-            size = path.stat().st_size
-            if path.suffix in (".pdf", ".png", ".jpg"):
-                assert size > 1000, \
-                    f"context/{filename} is only {size} bytes — seems too small for a binary file"
-            else:
-                content = path.read_text(encoding="utf-8")
-                assert len(content) > 50, \
-                    f"context/{filename} seems too short ({len(content)} chars)"
-
-    def test_hooks_txt_covers_all_events(self):
-        """context/hooks.txt should mention key hook events."""
-        path = REPO_ROOT / "context" / "hooks.txt"
-        content = path.read_text(encoding="utf-8")
-        for event in ["SessionStart", "PreToolUse", "PostToolUse", "Stop"]:
-            assert event in content, \
-                f"context/hooks.txt must mention hook event: {event}"
-
-    def test_claudemd_txt_covers_hierarchy(self):
-        """context/claudemd.txt should explain the memory hierarchy."""
-        path = REPO_ROOT / "context" / "claudemd.txt"
-        content = path.read_text(encoding="utf-8")
-        assert "CLAUDE.md" in content, \
-            "context/claudemd.txt must explain CLAUDE.md"
-
-    def test_skillsmd_txt_covers_frontmatter(self):
-        """context/skillsmd.txt should explain skill frontmatter."""
-        path = REPO_ROOT / "context" / "skillsmd.txt"
-        content = path.read_text(encoding="utf-8")
-        assert "frontmatter" in content.lower() or "---" in content, \
-            "context/skillsmd.txt must cover skill frontmatter"
 
 
 class TestSkillToProjectMapping:

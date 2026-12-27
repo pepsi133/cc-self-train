@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.31.1-fork.1 (2026-12-27)
+
+**Course corrected for Claude Code 2.1.358.**
+
+- **Modules:** all ten modules in all five projects are corrected against the official documentation of Claude Code 2.1.358.
+- **Removed `context/`:** the course, the tutor and `/sync` use the official documentation (`https://code.claude.com/docs`). `config/curriculum.json` has the covered version in `claudeCodeVersion`.
+- **Renamed skills:** `/recap` → `/course-recap`, `/doctor` → `/course-doctor`, `/security-review` → `/course-security-review`. The old names now run the commands that come with Claude Code.
+
 ## v2.31.1 (2026-05-21)
 
 **Repo hygiene.** Maintainer-only tooling no longer ships to learner clones, and the quick-start clone URL now points at the public distribution repo.

@@ -1,5 +1,5 @@
 ---
-name: doctor
+name: course-doctor
 description: Runs a diagnostic check on your learning environment — verifies setup, project structure, tools, and module-specific requirements.
 ---
 

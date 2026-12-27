@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-Learn [Claude Code](https://docs.anthropic.com/en/docs/claude-code) by building a real project. Pick from 5 project types, work through 10 hands-on modules, and go from "what is this?" to "I can build anything with this." No prior experience with AI coding tools needed — the curriculum adapts to your level and walks you through one step at a time.
+Learn [Claude Code](https://code.claude.com/docs/en/overview) by building a real project. Pick from 5 project types, work through 10 hands-on modules, and go from "what is this?" to "I can build anything with this." No prior experience with AI coding tools needed — the curriculum adapts to your level and walks you through one step at a time.
 
 > **First time hearing of Claude Code?** It's a tool that runs in your terminal (the text window where you type commands). You describe in plain English what you want to build, and Claude writes the code, creates files, and runs commands. In manual mode, which this course uses, it asks before it changes files or runs most commands. New sessions start in auto mode, where a classifier reviews actions instead; `/start` shows you how to switch. Think of it as a very skilled coding partner that lives in your terminal. See the [glossary](GLOSSARY.md) for any unfamiliar terms below.
 
@@ -40,7 +40,7 @@ If any of these feel unfamiliar, spend an hour with a basic terminal tutorial be
 # 1. Install Claude Code (if you haven't already)
 npm install -g @anthropic-ai/claude-code
 
-# 2. Clone this branch of the reviewed fork (the original course is
+# 2. Clone this branch of the fork (the original course is
 #    https://github.com/zainnab-sparq/cc-self-train; its default branch
 #    has five hooks, see "What is that hook?" below)
 git clone --branch learner-fixes https://github.com/pepsi133/cc-self-train.git
@@ -218,36 +218,32 @@ Every major CC feature is taught in all 5 options:
 
 ## Reference Docs
 
-The `context/` folder contains detailed reference documentation for every CC feature:
+The official Claude Code documentation is the reference for this course. The list of all pages is at [llms.txt](https://code.claude.com/docs/llms.txt).
 
-| File | Covers |
-|------|--------|
-| `context/claudemd.txt` | CLAUDE.md hierarchy, @imports, rules |
-| `context/skillsmd.txt` | Skills SKILL.md format, frontmatter, arguments |
-| `context/hooks.txt` | Hook lifecycle, events, scripting, decision control |
-| `context/configure-hooks.txt` | Practical hook configuration examples |
-| `context/subagents.txt` | Subagent creation, frontmatter, patterns |
-| `context/agent-teams.txt` | Agent teams (experimental), coordination |
-| `context/plugins.txt` | Plugin structure, manifest, bundling |
-| `context/tasks.txt` | Tasks system, dependencies, cross-session |
-| `context/mcp.txt` | MCP servers, transports, scopes |
-| `context/skills-plus-mcp.txt` | Combining skills with MCP tools |
-| `context/interactive-mode.txt` | Keyboard shortcuts, vim mode |
-| `context/common-workflows.txt` | Common workflows and patterns |
-| `context/when-to-use-features.txt` | Feature comparison and selection guide |
-| `context/boris-workflow.txt` | Real-world patterns, parallel Claude workflows |
-| `context/anthropic-basics.txt` | How Claude Code works (agentic loop, models, tools) |
-| `context/sl-guide.txt` | Real-world CC patterns from daily use and hackathon experience |
-| `context/changelog-cc.txt` | Claude Code changelog (v2.0.0 — v2.1.80) |
-| `context/auto-memory.txt` | Auto-memory system reference |
-| `context/models.txt` | Model families, selection guidance, effort levels |
-| `context/ide-integration.txt` | VS Code/Cursor extension, IDE setup, CLI vs extension features |
+| Topic | Official page |
+|-------|---------------|
+| CLAUDE.md, rules, auto memory | [Memory](https://code.claude.com/docs/en/memory) |
+| Keyboard shortcuts, input modes | [Interactive mode](https://code.claude.com/docs/en/interactive-mode) |
+| Commands | [Commands](https://code.claude.com/docs/en/commands) |
+| Models, effort levels | [Model configuration](https://code.claude.com/docs/en/model-config) |
+| Permissions, sandbox | [Permissions](https://code.claude.com/docs/en/permissions), [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
+| Skills | [Skills](https://code.claude.com/docs/en/skills) |
+| Hooks | [Hooks guide](https://code.claude.com/docs/en/hooks-guide), [Hooks reference](https://code.claude.com/docs/en/hooks) |
+| MCP servers | [MCP](https://code.claude.com/docs/en/mcp) |
+| Subagents, agent teams | [Subagents](https://code.claude.com/docs/en/sub-agents), [Agent teams](https://code.claude.com/docs/en/agent-teams) |
+| Scheduled tasks, `/loop` | [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks) |
+| Worktrees | [Worktrees](https://code.claude.com/docs/en/worktrees) |
+| Plugins | [Plugins](https://code.claude.com/docs/en/plugins) |
+| Which feature to use | [Features overview](https://code.claude.com/docs/en/features-overview) |
+| Workflow patterns | [Common workflows](https://code.claude.com/docs/en/common-workflows), [Best practices](https://code.claude.com/docs/en/best-practices) |
+| VS Code and Cursor | [VS Code](https://code.claude.com/docs/en/vs-code) |
+| What changed | [Changelog](https://code.claude.com/docs/en/changelog) |
 
 ## Design Principles
 
 - **Learn by building.** You won't read a single tutorial. Every feature is taught through a real task in your project — you use it, see the result, and move on.
 - **Language-agnostic.** Every project works in any language. You choose.
-- **Local-only.** No cloud services required. Exceptions that you will see: Module 1 uses a web search for keyboard shortcuts. Module 6 starts MCP servers that `npx` downloads from the npm registry, offers a fetch server that reads web pages, and offers optional remote MCP servers. If you select conda in `/start`, the command that you run downloads packages.
+- **Local-only.** No cloud services required. Exceptions that you will see: Claude reads official documentation pages when it needs details of a feature. Module 1 uses a web search for keyboard shortcuts. Module 6 starts MCP servers that `npx` downloads from the npm registry, offers a fetch server that reads web pages, and offers optional remote MCP servers. If you select conda in `/start`, the command that you run downloads packages.
 - **Same curriculum, different domains.** All 5 options teach the same features in the same order. Pick based on interest.
 - **Real tools, not toys.** Every project produces something genuinely useful that you can keep using after you finish.
 
@@ -258,7 +254,7 @@ On this branch nothing checks for updates by itself. `/start` does not fetch, pu
 ## Companion Resources
 
 - [everything-claude-code](https://github.com/affaan-m/everything-claude-code) — Reference docs, agents, skills, and commands for Claude Code
-- [Claude Code docs](https://docs.anthropic.com/en/docs/claude-code) — Official documentation
+- [Claude Code docs](https://code.claude.com/docs/en/overview) — Official documentation
 - [Claude Code changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) — Latest changes
 
 ## Changelog

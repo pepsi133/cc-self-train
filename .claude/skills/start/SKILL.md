@@ -493,7 +493,7 @@ The file should include:
 - Language (for Canvas: "HTML, CSS, and JavaScript — no build tools or frameworks")
 - Placeholder build/test/lint commands (for Canvas: "Open index.html in browser")
 - Pointer to project guide: `See ../../projects/<name>/README.md for the full module guide.`
-- Pointer to reference docs: `See ../../context/ for detailed Claude Code feature documentation.`
+- Pointer to reference docs: `Claude Code documentation: https://code.claude.com/docs/en/overview (list of all pages: https://code.claude.com/docs/llms.txt)`
 
 After creating the file, **display the full file contents in a code block in your message**. The Write tool only previews the first few lines, so the user can't see everything — especially the pointers at the bottom. Show the complete file so they can see all sections.
 
@@ -792,7 +792,7 @@ If the browser command fails in Step 5 (common on WSL, headless servers, or remo
 
 ### Network failures
 
-- **WebSearch fails in Step 6.7:** Fall back to reading `context/interactive-mode.txt` for keyboard shortcuts. Tell the user: "I couldn't search the web right now, but I have a local reference file with the shortcuts."
+- **WebSearch fails in Step 6.7:** Fall back to step 1.5 "Keyboard Shortcuts" of `projects/<name>/modules/01-setup.md`. It has a list of the basic shortcuts and a table with more. Read only that step, and build the three groups from it. Tell the user: "I couldn't search the web right now, so these shortcuts come from the course's own Module 1 file. The current list is at https://code.claude.com/docs/en/interactive-mode."
 
 ### General recovery principle
 

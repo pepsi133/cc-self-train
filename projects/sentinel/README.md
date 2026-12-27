@@ -216,21 +216,20 @@ Review this checklist to confirm you have experienced every major Claude Code fe
 - **MCP tool names** follow the pattern `mcp__<server>__<tool>`. Use this in hook matchers.
 - **Worktrees share git history.** Changes committed in one worktree are visible in all others.
 
-**Reference docs** in `cc-self-train/context/` for deep dives:
+**Reference docs** for deep dives:
 
-| Topic | File |
-|-------|------|
-| CLAUDE.md / memory | `context/claudemd.txt` |
-| Skills | `context/skillsmd.txt` |
-| Hooks | `context/hooks.txt` |
-| Hook configuration | `context/configure-hooks.txt` |
-| Subagents | `context/subagents.txt` |
-| Tasks | `context/tasks.txt` |
-| MCP servers | `context/mcp.txt` |
-| Skills + MCP | `context/skills-plus-mcp.txt` |
-| Plugins | `context/plugins.txt` |
-| Interactive mode | `context/interactive-mode.txt` |
-| Workflow patterns | `context/boris-workflow.txt` |
+| Topic | Official page |
+|-------|---------------|
+| CLAUDE.md / memory | [Memory](https://code.claude.com/docs/en/memory) |
+| Skills | [Skills](https://code.claude.com/docs/en/skills) |
+| Hooks | [Hooks reference](https://code.claude.com/docs/en/hooks) |
+| Hook configuration | [Hooks guide](https://code.claude.com/docs/en/hooks-guide) |
+| Subagents | [Subagents](https://code.claude.com/docs/en/sub-agents) |
+| Tasks | [Interactive mode, "Task list"](https://code.claude.com/docs/en/interactive-mode#task-list) |
+| MCP servers | [MCP](https://code.claude.com/docs/en/mcp) |
+| Plugins | [Plugins](https://code.claude.com/docs/en/plugins) |
+| Interactive mode | [Interactive mode](https://code.claude.com/docs/en/interactive-mode) |
+| Workflow patterns | [Common workflows](https://code.claude.com/docs/en/common-workflows) |
 
 ---
 

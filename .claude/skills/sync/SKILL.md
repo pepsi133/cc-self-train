@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 You are a maintainer tool that updates the cc-self-train curriculum to match the latest Claude Code release. This is a **two-phase** process: Phase 1 audits and presents a plan for approval, Phase 2 executes after the maintainer approves.
 
+The course keeps no copies of the official documentation. The skill updates the module files, `CLAUDE.md`, `README.md` and `GLOSSARY.md`. The key `claudeCodeVersion` in `config/curriculum.json` holds the Claude Code version that the course covers.
+
 **Never modify existing steps in module files. Never commit changes — the maintainer reviews with `git diff` first.**
 
 ---
@@ -20,10 +22,10 @@ The paper (Section 9) describes this as a six-phase pipeline: **detect → fetch
 |---|---|
 | Detect version gap | Step 1 |
 | Fetch & triage changelog (with internal mapping) | Step 2 |
-| Map to modules/context files | Step 2 (second half) + Step 2.5 verification + Step 2.6 health check |
+| Map to modules and official pages | Step 2 (second half) + Step 2.5 verification + Step 2.6 health check |
 | Research features | Step 3 |
-| Update files | Step 4 (context) + Step 5 (module steps) |
-| Verify integrity | Step 6 |
+| Update files | Step 4 (`CLAUDE.md`, `README.md`, `GLOSSARY.md`) + Step 5 (module steps) |
+| Verify integrity, record the version | Step 6 |
 
 Step 7 is a post-run summary report, not part of the pipeline itself. Steps 2.5 and 2.6 are verification add-ons guarding the triage output; they refine phase 3 rather than introduce new phases.
 
@@ -35,23 +37,25 @@ Phase 1 researches changes and presents a structured update plan. It **stops for
 
 ### Step 1: Detect Version Gap
 
-1. Read the first version number from `context/changelog-cc.txt` (the first line that is just a version number, e.g., `2.1.68`). This is the **local version** (what the curriculum currently covers).
-2. Fetch the latest Claude Code version from GitHub:
+1. Run `git status --porcelain`. If it prints anything, stop and ask the maintainer to commit or stash first. Step 6 reverts files with `git checkout`, which deletes uncommitted changes.
+2. Read `claudeCodeVersion` from `config/curriculum.json` (a bare version number, e.g., `2.1.358`). This is the **local version** (what the curriculum currently covers).
+3. Fetch the latest Claude Code version from GitHub:
    ```bash
    curl -sf https://api.github.com/repos/anthropics/claude-code/releases/latest | grep -o '"tag_name"[^"]*"[^"]*"' | head -1 | grep -o '[0-9][0-9.]*'
    ```
-3. If the fetch fails → report "Could not fetch latest CC version. Check your network connection." and stop.
-4. If the versions match → report "Curriculum is up to date with CC v{version}." and stop.
-5. If the versions differ → continue to Step 2. Tell the maintainer: "Curriculum covers v{local}, latest is v{latest}. Analyzing changelog..."
+4. If the fetch fails → report "Could not fetch latest CC version. Check your network connection." and stop.
+5. If the versions match → report "Curriculum is up to date with CC v{version}." and stop.
+6. If the latest version is older than the local version → report both and stop.
+7. If the latest version is newer → continue to Step 2. Tell the maintainer: "Curriculum covers v{local}, latest is v{latest}. Analyzing changelog..."
 
 ### Step 2: Fetch & Triage Changelog
 
-1. Fetch the changelog. Try sources in order:
-   - **Primary**: WebFetch `https://code.claude.com/docs/en/changelog`
-   - **Fallback 1**: WebFetch `https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md`
-   - **Fallback 2**: Report "Could not fetch changelog from any source." and stop.
+1. Download the raw changelog. Do not use WebFetch for it, because WebFetch reads only the start of a long page.
+   ```bash
+   f=$(mktemp) && curl -sf https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md -o "$f" && echo "$f" && grep -nxE '## ({latest}|{local})' "$f"
+   ```
 
-2. Extract all entries between v{latest} and v{local}.
+2. **Read the complete range, or stop.** The command must print the line numbers of both headings. Read every line from the heading of v{latest} to the heading of v{local}, in parts if necessary. If the download fails, a heading is missing or you cannot read the complete range, report this and stop.
 
 3. Triage each entry. Classify into **skip** or **keep** using these criteria:
 
@@ -84,29 +88,29 @@ Phase 1 researches changes and presents a structured update plan. It **stops for
    - **Changed** — renamed commands, changed defaults, altered behavior, updated syntax
    - **Removed** — deprecated features, removed commands, deleted options
 
-4. Map each relevant entry to the affected module and context file:
+4. Map each relevant entry to the affected module and official page (`https://code.claude.com/docs/en/<page>`):
 
-   | Feature Category | Module | Context File(s) |
+   | Feature Category | Module | Official page(s) |
    |---|---|---|
-   | CLAUDE.md, /init, /memory, memory timestamps | 01 | `claudemd.txt`, `auto-memory.txt` |
-   | Keyboard shortcuts, input modes, /color, session naming | 01 | `interactive-mode.txt` |
-   | Plan mode, git integration, /branch | 02 | `common-workflows.txt` |
-   | Rules, CLAUDE.local.md, @imports, /compact | 03 | `claudemd.txt` |
-   | Skills, SKILL.md, frontmatter fields, bundled skills | 04 | `skillsmd.txt` |
-   | Hooks: PostToolUse, Stop, SessionStart, new events | 05 | `hooks.txt`, `configure-hooks.txt` |
-   | MCP servers, .mcp.json, elicitation, channels | 06 | `mcp.txt`, `skills-plus-mcp.txt` |
-   | Guard rails, PreToolUse, sandbox settings, permissions | 07 | `hooks.txt` |
-   | Subagents, .claude/agents/, agent teams, SendMessage | 08 | `subagents.txt`, `agent-teams.txt` |
-   | Tasks, TDD, /loop, cron scheduling | 09 | `tasks.txt` |
-   | Worktrees, plugins, eval, parallel dev | 10 | `plugins.txt` |
-   | IDE integration, Remote Control, VS Code features | 10 | `ide-integration.txt` |
-   | Models, effort levels, /effort, modelOverrides | 01 | `models.txt` |
-   | Voice mode, push-to-talk, language support | 01 | `interactive-mode.txt` |
-   | Status line, statusline scripts, rate_limits field | 01 | `sl-guide.txt` |
-   | System prompt, includeGitInstructions | 02/03 | `prompt.txt` |
-   | Feature selection guidance | (all) | `when-to-use-features.txt` |
+   | CLAUDE.md, /init, /memory, memory timestamps | 01 | `memory` |
+   | Keyboard shortcuts, input modes, /color, session naming | 01 | `interactive-mode`, `commands` |
+   | Plan mode, git integration, /branch | 02 | `permission-modes`, `common-workflows` |
+   | Rules, CLAUDE.local.md, @imports, /compact | 03 | `memory`, `commands` |
+   | Skills, SKILL.md, frontmatter fields, bundled skills | 04 | `skills`, `commands` |
+   | Hooks: PostToolUse, Stop, SessionStart, new events | 05 | `hooks`, `hooks-guide` |
+   | MCP servers, .mcp.json, elicitation, channels | 06 | `mcp`, `channels` |
+   | Guard rails, PreToolUse, sandbox settings, permissions | 07 | `hooks`, `permissions`, `sandboxing` |
+   | Subagents, .claude/agents/, agent teams, SendMessage | 08 | `sub-agents`, `agent-teams`, `agent-view` |
+   | Tasks, TDD, /loop, cron scheduling | 09 | `scheduled-tasks`, `interactive-mode` |
+   | Worktrees, plugins, eval, parallel dev | 10 | `worktrees`, `plugins` |
+   | IDE integration, Remote Control, VS Code features | 10 | `vs-code`, `remote-control` |
+   | Models, effort levels, /effort, modelOverrides | 01 | `model-config` |
+   | Voice mode, push-to-talk, language support | 01 | `interactive-mode`, `commands` |
+   | Status line, statusline scripts, rate_limits field | 01 | `statusline` |
+   | System prompt, includeGitInstructions | 02/03 | `settings-reference` |
+   | Feature selection guidance | (all) | `features-overview` |
 
-5. If zero entries are curriculum-relevant → report "No curriculum-relevant changes found between v{local} and v{latest}." and stop.
+5. If zero entries are curriculum-relevant, do Step 2.5 first. If there are still none, report "No curriculum-relevant changes found between v{local} and v{latest}." and ask the maintainer if `claudeCodeVersion` can change to {latest}. Change it only after a yes, then stop.
 
 ### Step 2.5: Second-Pass Verification
 
@@ -142,20 +146,24 @@ For each significant change (not just minor tweaks):
 - For each kept changelog entry, use the Agent tool with `subagent_type: "claude-code-guide"` to research the feature. Prompt the agent with the changelog entry text and ask it to explain the feature's purpose, syntax, configuration, and any gotchas. Example prompt: "Explain the Claude Code feature: [changelog entry]. Include syntax, configuration options, and common pitfalls."
 - If the agent returns insufficient detail, fall back to WebSearch for official docs or usage guides.
 - If both fail, rely on the CHANGELOG entry text alone — note in the plan that research was limited for that item.
-- Read the affected context files (`context/*.txt`) to understand current coverage depth and format.
-- **Cross-reference all context files**: Run `ls context/` and read the first 5-10 lines of every context file. For each changelog entry, check if ANY context file (not just the ones in the mapping table) already documents related functionality. If so, that context file needs updating too. This catches features that span multiple areas.
+- Read the official page of each affected feature with WebFetch. The index is https://code.claude.com/docs/llms.txt. Take the facts for the lesson text from the page, not from memory. If you cannot reach a page, say so in the plan for that item.
+- **Cross-reference the course files**: For each changelog entry, search `projects/*/modules/`, `CLAUDE.md`, `README.md` and `GLOSSARY.md` for the command, setting or field that the entry names. Each file that already describes it may need an update too, also if the mapping table does not name it. This catches features that span multiple areas.
 - Read the affected module files to understand existing step structure and numbering.
 
 #### 3b. Build the update plan
 
 Compile a structured plan with these sections:
 
-**Context files to update:**
+**Reference files to update:**
 
 | File | Action | Summary |
 |------|--------|---------|
-| `context/changelog-cc.txt` | Prepend | Add v{X} through v{Y} entries |
-| `context/{file}.txt` | Update/Create | {what to add/change/remove} |
+| `CLAUDE.md` | Update | {module list entry or teaching rule to change} |
+| `README.md` | Update | {module table, feature matrix or official pages table to change} |
+| `GLOSSARY.md` | Update | {term to add/change/remove} |
+| `config/curriculum.json` | Update | `claudeCodeVersion`: {local} → {latest} |
+
+Leave out a file that needs no change. `config/curriculum.json` is always in the plan.
 
 **Module steps to append:**
 
@@ -163,14 +171,8 @@ Compile a structured plan with these sections:
 |--------|--------|-------|---------|-----------------|
 | {NN} | {X.N} | {title} | {Guide/Collaborator/Peer/Launcher} | {1-2 sentence outline} |
 
-**New context files to create** (if a wholly new feature area):
-
-| File | Purpose |
-|------|---------|
-| `context/{name}.txt` | {what it covers} |
-
 **Completeness check before presenting plan:**
-- [ ] Every `context/*.txt` file was considered — not just the ones in the mapping table
+- [ ] `CLAUDE.md`, `README.md`, `GLOSSARY.md` and all 10 modules were searched — not just the modules in the mapping table
 - [ ] All new slash commands are accounted for
 - [ ] All new CLI flags are accounted for
 - [ ] All new/changed frontmatter fields are accounted for
@@ -205,16 +207,16 @@ Phase 1 complete. Review the plan above.
 
 Phase 2 runs only after the maintainer approves the plan from Phase 1. Apply changes exactly as planned (with any modifications the maintainer requested).
 
-### Step 4: Update Context Files
+### Step 4: Update Reference Files
 
-1. **Update `context/changelog-cc.txt`** — prepend new entries in the same format (version header + bullet list). Keep existing entries intact.
+1. **Update `CLAUDE.md`, `README.md` and `GLOSSARY.md`** as planned — read the file first, then apply the right action:
+   - **Added**: Add the feature to the module list, the feature matrix or the glossary. Match format and depth.
+   - **Changed**: Find the existing text and update it to reflect the new behavior, syntax, or defaults. Remove outdated information.
+   - **Removed**: Delete the text about the removed feature.
 
-2. **Update affected `context/*.txt` files** — read the file first, then apply the right action:
-   - **Added**: Add documentation for the new feature alongside existing content. Match format and depth.
-   - **Changed**: Find the existing documentation and update it to reflect the new behavior, syntax, or defaults. Remove outdated information.
-   - **Removed**: Delete documentation for the removed feature.
+2. **Do not copy documentation pages into the repository.** Link to the official page instead.
 
-3. **Create new context files** if the plan calls for them. Match the format of existing context files.
+3. Do not change `claudeCodeVersion` yet. Step 6 does this after the checks.
 
 ### Step 5: Append Module Steps (All 5 Projects)
 
@@ -229,7 +231,7 @@ For each new feature that maps to a module, update all 5 project variants (`proj
    - Sentinel: `### Checkpoint`
    - BYOP: `### Checkpoint`
 
-3. Determine the next sequential step number by reading the last step before Checkpoint.
+3. Search the file for the feature. If an earlier run already added its step, do not append it again. Determine the next sequential step number by reading the last step before Checkpoint.
 
 4. Insert a new step **immediately before** the Checkpoint heading. All projects use `### X.N Title` format (e.g., `### 5.8 Explore Hook Variables`).
 
@@ -279,11 +281,11 @@ Most new CC features fit cleanly into the existing 10-module structure. Occasion
 
 After all file updates, verify every modified file.
 
-#### Context files
+#### Reference files
 
-- Re-read each modified context file.
+- Re-read each modified reference file (`CLAUDE.md`, `README.md`, `GLOSSARY.md`).
 - Check: no duplicated section headers, no empty sections, no truncated content (file should not end mid-sentence).
-- If malformed → revert with `git checkout -- context/<filename>` and note the revert.
+- If malformed → revert with `git checkout -- <filename>` and note the revert.
 
 #### Module files
 
@@ -298,6 +300,12 @@ After all file updates, verify every modified file.
 
 Keep a list of all files that passed and all files that were reverted.
 
+#### Version
+
+- If the plan had items that the maintainer skipped or that you could not research, list them and ask if the new version is still correct. Wait for the answer.
+- If no file was reverted and the maintainer accepts those items, set `claudeCodeVersion` in `config/curriculum.json` to v{latest} (without the `v`). Change no other key. Make sure that the file is still valid JSON.
+- Otherwise leave the version as it is and say so in the report. The next run then finds the same changes again.
+
 ### Step 7: Sync Report & Summary
 
 Write `.claude/sync-report.md` with the following sections:
@@ -309,9 +317,9 @@ Synced from CC v{local} to v{latest} on {date}
 ## Changes Approved
 - {brief list of what the maintainer approved from the Phase 1 plan}
 
-## Context Files Updated
-- `context/changelog-cc.txt` — added v{latest} entries
-- `context/{file}.txt` — {one-line summary of change}
+## Reference Files Updated
+- `{file}` — {one-line summary of change}
+- `config/curriculum.json` — `claudeCodeVersion` {local} → {latest}
 
 ## Module Steps Appended
 - Module {N} ({title}): appended step {X.N} "{step title}" across all 5 projects
@@ -327,6 +335,6 @@ Synced from CC v{local} to v{latest} on {date}
 If no files were reverted, omit the "Reverted Files" section.
 
 Then print a summary:
-- "Updated X context files and Y module files. See `.claude/sync-report.md` for details."
+- "Updated X reference files and Y module files. See `.claude/sync-report.md` for details."
 - "Review changes with `git diff`, then commit manually when satisfied."
 - Do NOT run `git add` or `git commit`. The maintainer reviews and commits.

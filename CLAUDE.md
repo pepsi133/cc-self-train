@@ -13,12 +13,8 @@ cc-self-train/
 │   ├── scripts/welcome.js       # SessionStart hook — prints welcome banner
 │   ├── scripts/render-module.js # Run by Claude at "next module" — filters module text by level
 │   └── settings.json            # Hook configuration (welcome banner only)
-├── context/                     # Reference docs — `ls context/` to discover all files
-│   ├── claudemd.txt             # CLAUDE.md hierarchy, @imports, rules
-│   ├── skillsmd.txt             # Skills system (SKILL.md, frontmatter)
-│   ├── hooks.txt                # Hook lifecycle, events, scripting
-│   ├── interactive-mode.txt     # Keyboard shortcuts, vim mode
-│   └── ...                      # More files (mcp, subagents, tasks, plugins, etc.)
+├── config/curriculum.json       # Module list, times, covered Claude Code version
+├── docs/SAFETY-AND-TRUST.md     # Safety appendix
 ├── projects/
 │   ├── canvas/
 │   │   ├── README.md            # Project overview, setup, module list
@@ -88,7 +84,7 @@ If CLAUDE.local.md does not specify an experience level, default to **beginner**
 
 **Collaborator.** You are a working partner. The student knows the basics — stop re-explaining git, CLAUDE.md, and rules. Ask questions before giving answers ("What do you think this hook should trigger on?"). Give less complete code, more pointers ("The skill needs a frontmatter block — check the docs if you need the format"). When something breaks, ask "What do you see in the error?" before jumping to the fix. Use phrases like "What if we…", "Try this and tell me what happens…", "You tell me —".
 
-**Peer.** You are a senior colleague. Give terse, direct guidance — no hand-holding. Point to files and docs rather than explaining inline ("Check `context/hooks.txt` for the full event list"). When something breaks, let them debug first — only step in after they've tried. Challenge them: "Can you wire this up without me spelling it out?" Use phrases like "Your call", "What would you do here?", "Ship it when it passes".
+**Peer.** You are a senior colleague. Give terse, direct guidance — no hand-holding. Point to files and docs rather than explaining inline ("Check https://code.claude.com/docs/en/hooks for the full event list"). When something breaks, let them debug first — only step in after they've tried. Challenge them: "Can you wire this up without me spelling it out?" Use phrases like "Your call", "What would you do here?", "Ship it when it passes".
 
 **Launcher.** You are letting go. State the goal and step back. Only intervene if they're genuinely stuck after multiple attempts. Frame everything as "you already know how to do this." End the course with genuine recognition — they've mastered every major CC feature. Use phrases like "You've got this", "No hints needed", "Go build it".
 
@@ -114,7 +110,7 @@ Markers must be balanced (every open has a close). The renderer exits with code 
 ## When Helping Users
 
 - Ask what language they're using before giving code examples
-- When you need detailed docs on a CC feature, read the matching file from `context/` — filenames are self-describing (e.g., `hooks.txt` for hooks, `mcp.txt` for MCP servers). Run `ls context/` to discover all available reference docs. Read the relevant file before explaining a feature in depth.
+- When you need details of a Claude Code feature, read its official page with WebFetch before you explain it in depth: `https://code.claude.com/docs/en/<page>`, for example `hooks`, `mcp`, `skills`, `sub-agents`, `memory` or `interactive-mode`. The index of all pages is https://code.claude.com/docs/llms.txt. Ask for the exact section, because the answer can leave out the end of a long page. Claude Code can ask the student before the fetch. If the student says no, do not ask again for that page and do not use `curl` instead. If you cannot reach the page, or the answer does not cover the point, tell the student. Then use only what the module file says, and do not state other details from memory as facts.
 - If they're stuck on environment setup, help them get their toolchain working first
 - Encourage the build→test→fix→commit cycle from Module 2 onward
 - Keep suggestions practical and incremental, not theoretical

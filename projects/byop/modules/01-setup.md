@@ -151,7 +151,7 @@ Try these now:
 | `Ctrl+X Ctrl+E` | Open external editor for composing long prompts |
 | `/` | Start a command or skill |
 
-Full reference: `context/interactive-mode.txt`.
+Full reference: [Interactive mode](https://code.claude.com/docs/en/interactive-mode).
 
 </details>
 
@@ -162,7 +162,7 @@ Slash commands are Claude Code's built-in commands -- you type `/` followed by a
 | Command | What It Does |
 |---------|-------------|
 | `/memory` | Lists your memory files (CLAUDE.md and others). Select one to open it in your editor and view or edit what Claude remembers |
-| `/recap` | Get a one-line summary of the session. It also appears by itself when you return after three minutes or more away. In a session that you start in the course root, the course's own `/recap` skill runs instead |
+| `/recap` | Get a one-line summary of the session. It also appears by itself when you return after three minutes or more away. |
 
 **The discovery trick:** Type `/` and press `Tab`. You will see every available command autocomplete. Whenever you wonder "can Claude Code do X?", this is the fastest way to check.
 
