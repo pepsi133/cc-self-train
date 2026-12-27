@@ -25,7 +25,7 @@ tasks, plugins, and parallel development.
 
 ## How BYOP Works
 
-Unlike the four tutorial projects, BYOP does not scaffold a new project in `workspace/`. Your project stays where it is. Claude references it via an absolute path in CLAUDE.local.md using `@import`.
+Unlike the four tutorial projects, BYOP does not scaffold a new project in `workspace/`. Your project stays where it is. Claude references it via an absolute path in CLAUDE.local.md using an `@path` import.
 
 During onboarding (`/start`), Claude will:
 1. Ask for your project's path

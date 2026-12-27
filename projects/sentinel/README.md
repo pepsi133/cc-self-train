@@ -208,7 +208,7 @@ Review this checklist to confirm you have experienced every major Claude Code fe
 ## Tips
 
 - **Context is your most valuable resource.** Use `/compact` aggressively, use subagents for verbose operations, and keep CLAUDE.md focused.
-- **Start with plan mode.** Press Shift+Tab before implementing non-trivial features. Think before you build.
+- **Start with plan mode.** Before you implement a non-trivial feature, enter plan mode as in Module 2, step 2.1, and check that the indicator says `plan mode on`. Think before you build.
 - **Test early, test often.** The build-test-fix-commit cycle gives Claude concrete feedback. Always run tests before committing.
 - **Use subagents for exploration.** Delegate searches and analysis to subagents to keep your main conversation clean.
 - **Name your sessions.** Use `/rename sentinel-coverage-work` for easy `/resume` later.

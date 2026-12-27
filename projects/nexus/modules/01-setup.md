@@ -17,7 +17,7 @@
 
 **Used `/start`?** Module 1 was completed during onboarding. Jump to [Module 2 -- Blueprint & Build](02-blueprint.md).
 
-**Stuck on a step anywhere in the curriculum?** Type `/stuck` — it reads where you are and re-explains differently. No judgment, no "try harder."
+**Stuck on a step anywhere in the curriculum?** Type `/stuck` — it reads where you are and re-explains differently. No judgment, no "try harder." The course commands, such as `/stuck`, work only in a session that you start in the course root (`cc-self-train`).
 
 **Safety & trust primer:** Skim [docs/SAFETY-AND-TRUST.md](../../../docs/SAFETY-AND-TRUST.md) before Module 7. Covers prompt injection, hallucinated packages, secrets-in-context, destructive-op posture, and cognitive debt. One read now will save you from a bad day later.
 
@@ -34,8 +34,10 @@ git init
 ### 1.2 Launch Claude Code
 
 ```
-claude
+claude --permission-mode manual
 ```
+
+New installs start in auto mode, where a classifier reviews actions instead of asking you; this course uses manual mode until Module 7, so start in it.
 
 You are now in an interactive Claude Code session. This is your primary interface for the entire project.
 
@@ -47,9 +49,9 @@ Claude Code works in two modes. You can use either — or both at the same time.
 
 > **What is an "extension"?** In VS Code and Cursor, an extension is a plugin that adds features to the editor -- like a browser extension adds features to Chrome. You install them from a marketplace inside the editor.
 
-**VS Code / Cursor extension (recommended for beginners).** Install the Claude Code extension from the marketplace (`Ctrl+Shift+X` → search "Claude Code" → Install). You get a graphical chat panel, inline diffs, and you can see files appear in your editor's file tree as Claude creates them. The extension includes a built-in terminal, so you still have CLI access.
+**VS Code / Cursor extension (recommended for beginners).** Install the Claude Code extension from the marketplace (`Ctrl+Shift+X` → search "Claude Code" → Install). You get a graphical chat panel, inline diffs, and you can see files appear in your editor's file tree as Claude creates them. The extension has its own copy of Claude Code for the chat panel. To run `claude` in the VS Code terminal, install the standalone CLI too.
 
-**Terminal (full power).** Some features are CLI-only: all slash commands (`/init`, `/memory`, `/resume`), the `!` bash shortcut, tab completion, and MCP server configuration. If you installed the extension, these work in the VS Code integrated terminal too.
+**Terminal (full power).** Some commands and the `!` bash shortcut work only in the CLI. The extension panel has its own `/` menu and an `/mcp` dialog. If you installed the standalone CLI, the CLI-only features work in the VS Code integrated terminal too.
 
 **Best of both worlds.** Run the VS Code extension for the graphical experience and open the integrated terminal (`` Ctrl+` ``) when you need CLI-only features. This curriculum works in either mode — we will note when a feature requires the terminal.
 
@@ -67,7 +69,7 @@ Type the following into Claude Code:
 
 Claude will scan your directory and generate a `CLAUDE.md` file. Since the directory is mostly empty, the file will be minimal. That is fine -- you will build it up throughout the project.
 
-> **If `/init` fails or seems to hang** -- most often this is a permission prompt waiting for your response in the terminal (scroll up to check). Approve it and `/init` will continue. If you see a real error, paste it to Claude and ask "what does this mean?" -- Claude can debug its own errors.
+> **If `/init` fails or seems to hang** -- look at the mode indicator under the input box. In manual mode, most often a permission prompt is waiting for your response in the terminal (scroll up to check). Approve it and `/init` will continue. If you see a real error, paste it to Claude and ask "what does this mean?" -- Claude can debug its own errors.
 
 **Engineering value:**
 - *Entry-level:* A CLAUDE.md is like onboarding docs for your AI pair programmer -- it remembers your project so you don't re-explain it every session.
@@ -105,11 +107,11 @@ Try these now:
 
 | Shortcut | What It Does |
 |----------|-------------|
-| `Shift+Tab` | Cycle through the permission modes: manual, accept edits, plan, and auto when it is available (Module 2 uses this). The indicator under the input box names the current mode |
+| `Shift+Tab` | Cycle through the permission modes: manual, accept edits, plan (not in every session, see Module 2), and auto when it is available (Module 2 uses this). The indicator under the input box names the current mode |
 | `Ctrl+C` | Cancel current input or generation |
-| `Ctrl+L` | Clear terminal screen (keeps conversation history) |
+| `Ctrl+L` | Redraw the screen when the display is garbled (keeps your input and conversation history) |
 | `Shift+Enter` | Multiline input (or `\` + `Enter` in any terminal) |
-| `Esc Esc` | Rewind conversation/code to a previous point -- your "undo button" |
+| `Esc Esc` | With an empty input box, open the rewind menu (same as `/rewind`), then choose a prompt and what to restore. Files that only a shell command changed are not restored; use Git for those |
 | `Ctrl+O` | Toggle between normal and verbose transcript view |
 | `Ctrl+A` (in `/resume` picker) | Show sessions from all projects |
 | `Ctrl+R` | Reverse search command history |
@@ -126,8 +128,8 @@ Slash commands are Claude Code's built-in commands -- you type `/` followed by a
 
 | Command | What It Does |
 |---------|-------------|
-| `/memory` | Opens your memory files (CLAUDE.md) in your editor so you can view and edit what Claude remembers |
-| `/recap` | Get a context summary when returning to a session (auto-triggers after 75+ minutes away) |
+| `/memory` | Lists your memory files (CLAUDE.md and others). Select one to open it in your editor and view or edit what Claude remembers |
+| `/recap` | Get a one-line summary of the session. It also appears by itself when you return after three minutes or more away. In a session that you start in the course root, the course's own `/recap` skill runs instead |
 
 **The discovery trick:** Type `/` and press `Tab`. You will see every available command autocomplete. Whenever you wonder "can Claude Code do X?", this is the fastest way to check.
 
@@ -137,13 +139,13 @@ Slash commands are Claude Code's built-in commands -- you type `/` followed by a
 | Command | What It Does |
 |---------|-------------|
 | `/copy` | Pick and copy specific code blocks from the conversation |
-| `/simplify` | Ask Claude to simplify a complex response |
+| `/simplify` | Review your changed code for cleanups and apply them (this edits your code) |
 | `/powerup` | Interactive lessons with animated demos of CC features |
 | `/btw` | Ask a side question without interrupting Claude's current work |
 | `/focus` | Minimal display -- only last prompt and final response |
 | `/undo` | Step back to a previous point in the conversation (alias for `/rewind`) |
 | `/team-onboarding` | Generate a teammate ramp-up guide from your usage |
-| `/batch` | Run commands non-interactively for automation |
+| `/batch <instruction>` | Plan a large change across the codebase and give the parts to parallel subagents. Each subagent opens a pull request or reports what happened (this edits your code) |
 | `/tui fullscreen` | Flicker-free alternate-screen rendering |
 
 </details>
@@ -152,7 +154,7 @@ Slash commands are Claude Code's built-in commands -- you type `/` followed by a
 
 ### 1.6 Explore /memory
 
-Type `/memory` to open CLAUDE.md in your system editor. Add a project overview, placeholder commands (start server, run tests, check health), and an architecture section to be filled in Module 2. Save and close -- Claude now has this context in every future session.
+Type `/memory` to list your memory files, and select the project CLAUDE.md to open it in your editor. Add a project overview, placeholder commands (start server, run tests, check health), and an architecture section to be filled in Module 2. Save and close -- Claude now has this context in every future session.
 
 **STOP -- What you just did:** You edited CLAUDE.md through `/memory` and gave Claude persistent context about your project. This is how you teach Claude what it needs to know -- not by repeating yourself every session, but by writing it down once in CLAUDE.md.
 
@@ -187,14 +189,14 @@ Your CLAUDE.md, rules, and project files persist between sessions. Conversation 
 
 Two small personalizations to try now:
 
-**Color your prompt bar.** Type `/color` and pick a color -- this sets the accent color on your prompt bar for the session. Try `/color blue` or just `/color` to see options.
+**Color your prompt bar.** Type `/color` and pick a color -- this sets the accent color on your prompt bar for the session. Try `/color blue`. `/color` alone picks a random color, and `/color default` resets it.
 
 **Name your sessions.** Launch Claude with `-n`: `claude -n "Nexus Build"`. Named sessions are easier to find when you come back via `/resume`.
 
 <details>
 <summary><strong>More customization you can explore later</strong></summary>
 
-- **Effort level.** `/effort` shows your current reasoning depth (low / medium / high). Higher = deeper thinking, slower responses. Leave it on the default until you have a reason to change it -- Module 8 covers this in depth.
+- **Effort level.** `/effort` opens a slider for reasoning depth. Current models have the levels low, medium, high, xhigh and max. Higher = deeper thinking, slower responses. Leave it on the default until you have a reason to change it -- Module 8 covers this in depth.
 - **Model overrides.** `modelOverrides` in settings lets you point the model picker at custom provider model IDs. Ignore until Module 8.
 - **Recent release notes.** `/release-notes` opens an interactive version picker. `/tag` and `/vim` were removed -- use `/config` -> Editor mode for vim keybindings and `/rename` for session naming.
 
@@ -206,14 +208,14 @@ Two small personalizations to try now:
 
 Claude Code evolves between releases. Here's what's changed recently that's worth knowing — none of it is required to finish Module 1, but you'll see these in later modules:
 
-- **Effort levels (v2.1.111):** Opus 4.7 gained an `xhigh` level for the hardest reasoning; `max` is still there too. You'll see the slider when you try `/effort` in Module 4.
-- **Auto mode (v2.1.111):** Claude now picks an effort level automatically based on the task. No config needed — you'll just see a banner noting the choice.
+- **Effort levels:** Current models have five levels: `low`, `medium`, `high`, `xhigh` and `max`. You'll see the slider when you try `/effort` in Module 4.
+- **Auto mode:** A permission mode in which a classifier, not you, reviews most actions before they run. New sessions start in it unless you change that. This course uses manual mode until Module 7. (It is not an effort setting.)
 - **Keyboard polish (v2.1.111, v2.1.113):** `Ctrl+U` clears the current input line (`Ctrl+Y` restores it). `Ctrl+A` / `Ctrl+E` jump to start/end of the line. On **Windows**, `Ctrl+Backspace` now deletes the previous word.
 - **Theme auto-match (v2.1.111):** `/theme` has a new "Auto (match terminal)" option that follows your terminal's light/dark setting.
-- **PowerShell tool (v2.1.111, Windows):** Set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` to route Claude's Bash tool through PowerShell. Experimental — Git Bash is still the default and what this curriculum assumes.
+- **PowerShell tool (Windows):** On Windows with Git Bash, Claude has a PowerShell tool beside the Bash tool. It is on by default for claude.ai and Console accounts. Set `CLAUDE_CODE_USE_POWERSHELL_TOOL=0` to turn it off. This curriculum assumes Git Bash.
 - **`/ultrareview` (v2.1.111):** A cloud-based multi-agent code review command. Module 10 walks through it.
 
-If something in a later module doesn't match what you see, check `/help` — the curriculum is synced to CC v2.1.119, but releases keep coming.
+If something in a later module doesn't match what you see, check `/help` — new Claude Code releases keep coming, and the curriculum can be behind them.
 
 > **STOP** — Try `Ctrl+A` then `Ctrl+E` in your session. Small thing, but muscle memory here saves keystrokes in every future module.
 
@@ -227,15 +229,15 @@ Claude Code ships small session-interaction improvements between releases. Here'
 
 **Theme customization.** `/theme` creates and switches named custom themes; plugins can ship themes via a `themes/` directory (v2.1.115). `/color` syncs the per-session accent color to claude.ai/code.
 
-**Model selection persists.** `/model` remembers your choice across restarts (v2.1.117). Set `ANTHROPIC_DEFAULT_OPUS_MODEL_NAME` / `ANTHROPIC_DEFAULT_SONNET_MODEL_NAME` / `ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME` to pin a specific point release. Pro/Max users on Opus and Sonnet now default to `high` effort. The startup header flags when your active model was selected by project or managed settings.
+**Model selection persists.** `/model` remembers your choice across restarts (v2.1.117). Set `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` or `ANTHROPIC_DEFAULT_HAIKU_MODEL` to a model ID to pin the version that the alias uses. Each model has its own default effort level; run `/effort` to see yours. The startup header flags when your active model was selected by project or managed settings.
 
 **`/config` persists.** As of v2.1.119, `/config` changes (theme, editor mode, verbose output) write to `~/.claude/settings.json` instead of reverting on restart.
 
 **Session resume smarter.** `--continue` and `--resume` now find sessions registered via `/add-dir` (v2.1.115). `/resume` offers a summarized restore for stale, large sessions (v2.1.117), and runs up to 67% faster on large sessions (v2.1.116).
 
 **Two new env vars.**
-- `CLAUDE_CODE_HIDE_CWD=1` hides your cwd from the prompt bar — useful when screen-sharing or pairing over a call.
-- `DISABLE_UPDATES=1` blocks every update path (`claude update`, background checks, plugin auto-updates). Stricter than `CLAUDE_CODE_DISABLE_AUTOUPDATER` (which only blocks automatic upgrades).
+- `CLAUDE_CODE_HIDE_CWD=1` hides the working directory in the startup logo — useful when screen-sharing or pairing over a call.
+- `DISABLE_UPDATES=1` blocks every update path (`claude update`, background checks, plugin auto-updates). Stricter than `DISABLE_AUTOUPDATER` (which only blocks automatic upgrades).
 
 Run `/usage` now to see the merged dashboard.
 
@@ -277,7 +279,7 @@ claude mcp add --transport stdio fs -- cmd /c npx -y @modelcontextprotocol/serve
 
 The `cmd /c` tells Git Bash to invoke `npx` through the native Windows `cmd` shell, which is how `npx` is typically installed on Windows. Without it, you may hit "command not found." macOS/Linux users drop `cmd /c`.
 
-**Stuck?** `/stuck` re-explains any of the above for your specific platform.
+**Stuck?** In a session that you start in the course root, `/stuck` re-explains any of the above for your specific platform.
 
 **4. Windows path translation for hook scripts.** Git Bash sets `$CLAUDE_PROJECT_DIR` to a POSIX-style path like `/c/Users/you/project`. Native Windows tools (Python, PowerShell) expect `C:\Users\you\project`. When a hook script pipes `$CLAUDE_PROJECT_DIR` into native tools, convert with `cygpath`:
 
@@ -311,21 +313,23 @@ Three new environment variables for fine-tuning the CLI:
 
 > **STOP** -- Pick whichever feels useful (or skip all if none apply) and add it to your shell profile (`~/.bashrc`, `~/.zshrc`, or PowerShell `$PROFILE`). Restart your session to verify.
 
-### 1.13 Cleanup with `claude project purge`
+### 1.13 Cleanup with `claude purge`
 
-`claude project purge [path]` (v2.1.126) deletes all Claude Code state for a project -- transcripts, tasks, file history, and the project's config entry under `~/.claude/projects/<hash>/`. It does NOT touch your code, your project's `.claude/` directory, or `CLAUDE.md`.
+`claude purge [path]` (before v2.1.288: `claude project purge`) deletes the local Claude Code state of one project: transcripts, **auto memory** (the notes Claude saved about the project), tasks, file history, its prompt history lines, and its entry in `~/.claude.json` (trust, history and MCP servers). It does NOT touch your code, your project's `.claude/` directory, or `CLAUDE.md`. Without a path, it opens a list of all your projects, so always give the path.
+
+**Careful:** without `--dry-run`, this deletes the saved conversations for the project, and you cannot undo it. Do not use `-y` or `--all` in this course.
 
 Flags:
 - `--dry-run` previews what would be deleted
 - `-y` / `--yes` skips confirmation
-- `-i` / `--interactive` walks each deletion category
+- `-i` / `--interactive` steps through the deletion plan one item at a time
 - `--all` purges every project's state (deletes the entire `~/.claude/projects/` tree)
 
 Useful when retiring an old gateway prototype, freeing disk after long sessions, or scrubbing transcripts before handing off code.
 
-> **STOP** -- Run `claude project purge --dry-run` from your project directory. Read the output. Confirm nothing in your project tree itself shows up -- only state under `~/.claude/projects/`.
+> **STOP** -- In a normal terminal (not inside Claude Code), run `claude purge "<full path of the folder where you started Claude>" --dry-run`. If you came through `/start`, that is the course folder (`cc-self-train`). The command exits with an error if no saved state matches the path. Read the output. Confirm nothing in your project tree itself shows up -- only Claude Code's own state, such as transcripts and auto memory under `~/.claude/projects/` and the project's entry in `~/.claude.json`.
 
-### 1.14 Windows: PowerShell as primary shell
+### 1.14 Windows: the PowerShell tool
 
 (Mac/Linux learners: skim and continue.)
 
@@ -333,9 +337,9 @@ Two recent Windows-shell changes:
 
 **PowerShell 7 detection expanded** (v2.1.126). Claude Code now finds `pwsh` installations from Microsoft Store, MSI installs without PATH, and .NET global tool installs -- not just standard PATH entries.
 
-**PowerShell as primary shell** (v2.1.126). When the PowerShell tool is enabled (set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`), Claude treats PowerShell as the primary shell instead of defaulting to Bash. Bash tool calls run via PowerShell where applicable. Combined with v2.1.120's PowerShell fallback (Git Bash optional), this is the path to a Bash-free Windows setup.
+**PowerShell tool beside Bash.** On Windows with Git Bash, the PowerShell tool is on by default for claude.ai and Console accounts. It is a separate tool: Bash commands still run in Bash. If Git Bash is missing, Claude Code uses PowerShell as the shell tool. Set `CLAUDE_CODE_USE_POWERSHELL_TOOL=0` to turn the PowerShell tool off when you have Git Bash.
 
-> **STOP** -- Windows users: if you want a pure-PowerShell setup, run `setx CLAUDE_CODE_USE_POWERSHELL_TOOL 1` in PowerShell and restart your CLI. Mac/Linux users: continue.
+> **STOP** -- Windows users: you do not need to set anything. Mac/Linux users: continue.
 
 ### Checkpoint
 
@@ -344,7 +348,7 @@ You just set up a gateway project, configured Claude Code's memory, learned the 
 - [ ] `workspace/nexus-gateway/` directory exists with `git init` completed
 - [ ] CLAUDE.md exists with project overview content
 - [ ] You ran `/init` successfully
-- [ ] You can use `Shift+Tab` to toggle plan mode
+- [ ] You can use `Shift+Tab` to change the permission mode (plan mode is not in every session, see Module 2)
 - [ ] You tried all 10 keyboard shortcuts from the table
 - [ ] You opened `/memory` and edited CLAUDE.md
 - [ ] You know how to exit (`Ctrl+D`) and resume (`claude -c`) a session
@@ -354,5 +358,5 @@ You just set up a gateway project, configured Claude Code's memory, learned the 
 - [ ] Ran `/usage` (replaces `/cost` + `/stats`) and spotted the 5-hour + weekly indicators
 - [ ] Tried `/resume` (the picker, or paste a PR URL to find the session that built it)
 - [ ] Considered the new tuning env vars (`CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN`, `CLAUDE_CODE_FORCE_SYNC_OUTPUT`, `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE`) and set or skipped each
-- [ ] Ran `claude project purge --dry-run` and reviewed what would be deleted
-- [ ] (Windows) Tried PowerShell as primary shell, or read through and decided to skip
+- [ ] Ran `claude purge "<full path of the folder where you started Claude>" --dry-run` and reviewed what would be deleted
+- [ ] (Windows) Read how the PowerShell tool works beside the Bash tool
