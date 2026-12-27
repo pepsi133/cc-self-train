@@ -13,6 +13,8 @@ Learn [Claude Code](https://docs.anthropic.com/en/docs/claude-code) by building 
 
 **cc-self-train** implements five research contributions: (1) a **persona progression model** that adapts the AI instructor's tone across four stages (Guide → Collaborator → Peer → Launcher); (2) an **adaptive learning system** that observes engagement quality through hook-based heuristics and adjusts scaffolding at two timescales; (3) a **cross-domain unified curriculum** in which five project domains share identical feature sequencing; (4) a **step-pacing mechanism** with explicit pause primitives to manage information overload; and (5) an **auto-updating curriculum design** in which the onboarding agent detects upstream tool changes and updates teaching materials before instruction. A pilot evaluation with 27 participants showed statistically significant self-efficacy gains across all 10 skill areas (*p* < 0.001). Full details in the [paper](https://arxiv.org/abs/2604.17460).
 
+> **Note for this branch:** contributions (2) and (5) are removed here. Nothing observes or scores the learner, and the onboarding agent does not update the teaching materials. The learner sets the level with `/experience`.
+
 </details>
 
 ## Prerequisites
@@ -45,9 +47,9 @@ cd cc-self-train
 # 3. Launch Claude Code
 claude
 
-# 4. When prompted to trust project hooks, approve them
-#    (they show a welcome banner and check GitHub for
-#     CC updates, nothing else — /hooks to review if curious)
+# 4. When prompted to trust the project hook, read it first
+#    (one hook: it prints a welcome banner, nothing else —
+#     .claude/scripts/welcome.js, or /hooks to review)
 
 # 5. Type this when Claude starts:
 /start
@@ -57,7 +59,7 @@ That's it. Claude will walk you through picking a project, checking your dev env
 
 **Stuck on a step?** Once you're in the curriculum, type `/stuck` anytime — it reads where you are and re-explains differently. No judgment, no "try harder."
 
-> **What are those hooks?** This repo includes two small SessionStart hooks. The first shows the welcome banner above. The second pings GitHub to check if a newer version of Claude Code is available — if so, it tells you to run `claude update`. Both are read-only, open source, and visible in `.claude/scripts/`.
+> **What is that hook?** On this branch the repo has one SessionStart hook, `.claude/scripts/welcome.js`. It prints the welcome banner. It reads no file, writes no file and uses no network. The original course has five hooks: the banner, an update checker (it calls `api.github.com`, sends `GITHUB_TOKEN` or `GH_TOKEN` if one is set, and runs `git fetch`), and three hooks that classify your messages and keep a score in `learner-profile.json` without telling you. This branch removes those four. Claude also runs `.claude/scripts/render-module.js` at each "next module": it filters the module text by the level that you chose.
 
 ## Who This Is For
 
@@ -243,18 +245,13 @@ The `context/` folder contains detailed reference documentation for every CC fea
 
 - **Learn by building.** You won't read a single tutorial. Every feature is taught through a real task in your project — you use it, see the result, and move on.
 - **Language-agnostic.** Every project works in any language. You choose.
-- **Local-only.** No cloud services required (MCP connections are optional/local).
+- **Local-only.** No cloud services required. Exceptions that you will see: Module 1 uses a web search for keyboard shortcuts, and Module 6 starts MCP servers that `npx` downloads from the npm registry.
 - **Same curriculum, different domains.** All 5 options teach the same features in the same order. Pick based on interest.
 - **Real tools, not toys.** Every project produces something genuinely useful that you can keep using after you finish.
 
-## Always Current
+## Updates
 
-You don't need to worry about the curriculum going stale. When you run `/start`, two things happen automatically:
-
-1. **Repo freshness check** — If the maintainers have pushed updates since you last pulled, Claude offers to `git pull` so you get the latest modules and docs.
-2. **CC version sync** — If your installed Claude Code is newer than what the curriculum covers, Claude fetches the changelog and updates the relevant lesson files and reference docs on the spot.
-
-Returning users get a banner reminder at session start if updates are available. Everything works offline too — if either check fails, onboarding continues with the current materials.
+On this branch nothing checks for updates by itself. `/start` does not fetch, pull or rewrite lesson files, and no hook contacts the network at session start. To take a newer version of the course, review the new commits first, then pull them yourself. `/sync` is a maintainer tool that rewrites lesson files from web content; a learner does not need it.
 
 ## Companion Resources
 

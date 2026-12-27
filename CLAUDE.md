@@ -10,9 +10,9 @@ cc-self-train/
 ├── CLAUDE.md                    # This file — project conventions for Claude
 ├── .claude/
 │   ├── skills/start/SKILL.md    # /start onboarding skill — the entry point
-│   ├── scripts/welcome.sh       # SessionStart hook — prints welcome banner
-│   ├── scripts/check-updates.js # SessionStart hook — checks for newer CC versions
-│   └── settings.json            # Hook configuration (welcome + update checker)
+│   ├── scripts/welcome.js       # SessionStart hook — prints welcome banner
+│   ├── scripts/render-module.js # Run by Claude at "next module" — filters module text by level
+│   └── settings.json            # Hook configuration (welcome banner only)
 ├── context/                     # Reference docs — `ls context/` to discover all files
 │   ├── claudemd.txt             # CLAUDE.md hierarchy, @imports, rules
 │   ├── skillsmd.txt             # Skills system (SKILL.md, frontmatter)
@@ -42,9 +42,9 @@ cc-self-train/
 ## Onboarding Flow
 
 When a user runs `claude` in this repo:
-1. Claude Code detects two project hooks in `.claude/settings.json` and prompts the user to trust them. They should approve both — they are read-only and safe. Users can review them with `/hooks` if they want to.
-2. **Hook 1 — welcome.sh**: Prints a welcome banner telling them to type `/start` and explains the hooks.
-3. **Hook 2 — check-updates.js**: Pings GitHub to check if a newer version of Claude Code is available and checks if the repo is behind origin. Shows a banner with update instructions if either is true. Fails silently if offline.
+1. Claude Code detects one project hook in `.claude/settings.json` and prompts the user to trust it. Tell the user the truth about it, and let the user decide. Users can review it with `/hooks`.
+2. **The hook — welcome.js** (SessionStart): Prints a welcome banner telling them to type `/start`. It reads no file, writes no file and uses no network.
+3. No other hook exists. Nothing checks for updates at session start, and nothing observes or scores the user.
 4. The `/start` skill walks them through: pick a project (Canvas, Forge, Nexus, Sentinel, or Bring Your Own Project), pick a language (skipped for Canvas and BYOP), optionally choose an environment (skipped for Canvas and BYOP; venv/conda/Docker for others), verify environment, scaffold project in `workspace/<name>/` (or reference an external path for BYOP), then deliver Module 1 inline.
 5. From there, users say "next module" to continue through Modules 2-10. Claude reads the current module file from `projects/<name>/modules/` and walks them through it — all within the same cc-self-train session. No terminal switching needed.
 
