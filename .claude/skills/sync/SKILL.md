@@ -2,7 +2,6 @@
 name: sync
 description: "Maintainer tool: audit curriculum against latest CC release, present update plan for approval, then execute. Does NOT commit."
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, Bash, Grep, Glob, WebSearch, WebFetch, Agent
 ---
 
 # Curriculum Sync
