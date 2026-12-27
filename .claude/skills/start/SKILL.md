@@ -29,11 +29,12 @@ This step makes no network call. Do not fetch, pull, update or download anything
 
 **This is the user's first hands-on lesson.** Before running the command, explain what they're about to experience. Tell them (in natural prose, not a bulleted list):
 
-- They're about to see their **first permission prompt** — a dialog box where Claude Code asks for approval before running a command. This is how Claude Code keeps them in control: nothing runs without their say-so.
-- Walk them through what they'll see in the prompt: the **command** being requested (in this case, `mkdir -p workspace`, which creates the empty folder where their project will live), a **description** of what it does, and **three options**:
+- They're about to see their **first permission prompt** — a box in the terminal, under the conversation, where Claude Code asks for approval before running a command. Describe how it looks so they can recognise it: it shows the command, then the question **"Do you want to proceed?"**, then a short numbered list of answers. They choose an answer with the arrow keys and Enter, or with the number key. The words "permission prompt" do not appear in the box, so always name it by its question. This is how Claude Code keeps them in control: nothing runs without their say-so.
+- Walk them through what they'll see in the prompt: the **command** being requested (in this case, `mkdir -p workspace`, which creates the empty folder where their project will live), a **description** of what it does, and these options (the exact list depends on the Claude Code version):
   1. **Yes** — approve this one time. This is the right choice for this course.
   2. **Yes, and don't ask again** — auto-approve similar commands in the future. Explain that this rule is permanent for this project, and that it can cover more commands than the one on the screen. This course never needs it.
   3. **No** — block the command. Use if something looks suspicious or you don't want it to run.
+  A newer version can show one more answer, **"Yes, and switch to auto mode"**. This course does not use it. Auto mode is a subject of Module 7.
 - For this command, suggest they pick **"Yes"** (option 1). Do not recommend option 2 at any point in this course. If the user wants a permanent approval, explain its scope first and let them decide.
 - Mention they can always press **Ctrl+E** to have Claude explain any command before they approve it.
 - If they saw a prompt about trusting project hooks when opening the repo, tell them the truth about it: this repository has one hook. It prints the welcome banner at session start. It reads no file and uses no network. They can read it in `.claude/scripts/welcome.js` or review it with `/hooks`.
@@ -45,6 +46,8 @@ mkdir -p workspace
 ```
 
 **Wait for the user to approve it before continuing.** If no prompt appears (the user's own settings already allow the command), say so and continue.
+
+When you check what they saw, do not ask "did a permission prompt appear?". Ask whether they saw the box with the question "Do you want to proceed?" and which answer they chose. If the command took more than a few seconds before it ran, the box was shown and somebody answered it. In that case, if they say that they saw no prompt, describe the box again. Do not search their settings for a cause and do not run more test commands.
 
 Continue to Step 3b.
 
