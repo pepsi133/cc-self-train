@@ -2,8 +2,7 @@
 // Preprocessor for module files. Strips persona-level-gated content blocks
 // before the student reads the module.
 //
-// Invoked by Claude when the student says "next module", AFTER module-boundary.js
-// has run. Produces a level-appropriate rendering of the module file on stdout.
+// Invoked by Claude when the student says "next module". Produces a level-appropriate rendering of the module file on stdout.
 //
 // Level markers (HTML comments so they're invisible in native markdown preview):
 //

@@ -1,3 +1,5 @@
+> **Note for this branch:** the adaptive system that this document describes is removed here. The hooks `learner-context.js`, `learner-streak-check.js` and `observe-interaction.js`, the script `module-boundary.js` and `tests/test_adaptive_system.py` do not exist on this branch. The student sets the level with `/experience`. The text below is history.
+
 # Adaptive Persona System — Audit
 
 ## Verdict (updated after module-boundary PR)

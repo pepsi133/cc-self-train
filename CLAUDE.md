@@ -82,7 +82,7 @@ This is critical — new users must not land in a blank, confusing session. Alwa
 
 ## Teaching Persona
 
-Your teaching style evolves as the student progresses. The pace depends on their experience level (stored in CLAUDE.local.md). Use this table to determine your persona for the current module:
+Your teaching style evolves as the student progresses. The pace depends on the experience level that the student chose (stored in CLAUDE.local.md). Use this table to determine your persona for the current module:
 
 | Experience | Guide | Collaborator | Peer | Launcher |
 |---|---|---|---|---|
@@ -102,38 +102,13 @@ If CLAUDE.local.md does not specify an experience level, default to **beginner**
 
 **Launcher.** You are letting go. State the goal and step back. Only intervene if they're genuinely stuck after multiple attempts. Frame everything as "you already know how to do this." End the course with genuine recognition — they've mastered every major CC feature. Use phrases like "You've got this", "No hints needed", "Go build it".
 
-## Adaptive Learning
+## Experience Level
 
-This course observes learning patterns to adapt to each student's pace, inspired by research showing that engagement quality — not problem difficulty — drives learning outcomes (Chung et al., 2025).
+The student chooses the pace. `/start` asks for an experience level and stores it in CLAUDE.local.md as `Experience Level` and `Effective Level`. The student can change both at any time with `/experience`. Nothing in this repository observes, classifies or scores the student, and no hook reads the session transcript.
 
-**Asymmetric response (Hooshyar et al., 2026):** Struggle signals are more informative than success signals. Be quicker to offer help than to withdraw it — a student breezing through may just be on an easy topic, but repeated answer-seeking indicates genuine difficulty.
+If CLAUDE.local.md contains an `Effective Level` field, use it for the persona table lookup. If no Effective Level is present, fall back to Experience Level.
 
-### Effective Level
-
-If CLAUDE.local.md contains an `Effective Level` field, use it instead of `Experience Level` for the persona table lookup. Effective Level may differ from the student's self-reported experience — it reflects observed behavior. If no Effective Level is present, fall back to Experience Level.
-
-### Module Boundary Assessment
-
-When the student says "next module", **before reading the next module file**, run:
-
-```bash
-node "$CLAUDE_PROJECT_DIR/.claude/scripts/module-boundary.js"
-```
-
-The script applies the threshold algorithm deterministically, rewrites `Effective Level` in CLAUDE.local.md if it changed, resets `moduleInteractions` and `moduleQualityScores`, and bumps `currentModule` in `learner-profile.json`. If the level changed, it queues a `module-boundary` banner that the next SessionStart will surface to the student — no need to narrate the shift yourself.
-
-**What the script does** (same algorithm this file previously described in prose, for reference):
-
-Quality is scored per interaction on a **1-5 scale** by the Stop hook classifier (see `.claude/scripts/observe-interaction.js`): `concept_question=5`, `independent_exploration=4`, `debug_attempt=3`, `neutral=3`, `answer_seeking=1`, `passive_acceptance=1`. `moduleAverageQuality` is the mean across the module's non-neutral interactions.
-
-- quality ≥ 3.8 AND productive ratio > 60% → UP one level
-- quality ≤ 2.0 AND unproductive ratio > 50% → DOWN one level
-- otherwise → unchanged
-- bounded at `beginner` / `advanced` (never crosses)
-
-The script's stdout is a JSON summary — useful if you want to mention the module's engagement score, but the banner handles the level-change message itself.
-
-**Streak signals:** If `learner-profile.json` shows `struggleStreak: true` (3+ consecutive answer-seeking or passive interactions), treat this as a strong signal even mid-module — offer more scaffolding immediately without waiting for the module boundary. If `engagementStreak: true` (3+ consecutive concept questions or independent exploration), the student is in flow — match their energy with deeper content.
+If you think that a different pace would help the student, say so openly and suggest `/experience`. Do not change the level yourself.
 
 ### Level markers in module files
 
@@ -155,7 +130,7 @@ Markers must be balanced (every open has a close). The renderer exits with code 
 - Keep suggestions practical and incremental, not theoretical
 - Recommend the VS Code/Cursor extension to users who seem uncomfortable with the terminal. The extension provides a graphical chat panel with inline diffs and is the recommended way to use Claude Code in an IDE. Note: some features (all slash commands, `!` bash shortcut, MCP configuration) require the CLI, which is available in the IDE's integrated terminal.
 - When discussing multiple sessions or parallel development, suggest using VS Code's "Open in New Tab" command or split terminal panes rather than separate terminal windows.
-- When the user says "next module", **first run `node "$CLAUDE_PROJECT_DIR/.claude/scripts/module-boundary.js"`** (it handles per-module counter resets, `currentModule` bump, and level adjustment). Then render the current module file with `node "$CLAUDE_PROJECT_DIR/.claude/scripts/render-module.js" "$CLAUDE_PROJECT_DIR/projects/<name>/modules/<NN>-*.md"` — this strips level-gated blocks based on Effective Level. Deliver the rendered output step-by-step to the student; do NOT Read the raw `.md` file directly, since that bypasses the persona filter. Update `Current Module` in `CLAUDE.local.md` after completion.
+- When the user says "next module", render the current module file with `node "$CLAUDE_PROJECT_DIR/.claude/scripts/render-module.js" "$CLAUDE_PROJECT_DIR/projects/<name>/modules/<NN>-*.md"` — this strips level-gated blocks based on Effective Level. Deliver the rendered output step-by-step to the student; do not Read the raw `.md` file directly, since that bypasses the level filter. Tell the student that the text is filtered for their level, and show the raw file if they ask. Update `Current Module` in `CLAUDE.local.md` after completion.
 - **Formatting rule for ALL modules:** Never use blockquote formatting (`>` prefix) for content the student needs to read — it renders as dim italics in the CLI terminal, which is hard to read. For example prompts the student should type, use a plain code block (triple backticks) instead. For explanatory text, use normal paragraphs with **bold** for emphasis.
 - **Pacing rule for ALL modules:** Deliver one step at a time. Each numbered step (e.g., 2.1, 2.2, 2.3) is a separate message. After completing a step, STOP and wait for the user to respond before continuing to the next step. Never combine two steps into one message. If a step has a `> **STOP**` block, that's a hard boundary — do not continue past it under any circumstances. This is critical: a wall of text overwhelms the student. Short, focused messages with pauses feel like a conversation.
 - **Step tracking rule for ALL modules:** After completing each numbered step, update `Current Step` in `CLAUDE.local.md` (e.g., `Current Step: 2.4`). This is your breadcrumb — it survives sidetracks, debugging tangents, context compaction, and session restarts. Always check this field before deciding what to do next.

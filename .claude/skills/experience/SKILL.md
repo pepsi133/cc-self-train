@@ -25,7 +25,7 @@ The learner picked an experience level during `/start` onboarding. This skill le
    - `Some experience` → `intermediate`
    - `Experienced` → `advanced`
 
-4. **Update `CLAUDE.local.md`.** Rewrite the `Experience Level:` line with the new value. If the file contains an `Effective Level:` line, rewrite that to match too — the adaptive system may re-adjust Effective Level on the next module boundary based on engagement patterns, and that's fine. This just resets the baseline.
+4. **Update `CLAUDE.local.md`.** Rewrite the `Experience Level:` line with the new value. If the file contains an `Effective Level:` line, rewrite that to match too. Only the student changes these two lines; nothing adjusts them automatically.
 
 5. **Print ONE short confirmation line:**
 
