@@ -15,16 +15,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/check-updates.js\"",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/learner-context.js\"",
             "timeout": 5
           }
